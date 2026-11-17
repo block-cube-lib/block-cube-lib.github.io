@@ -5,8 +5,41 @@
     <link rel="self" type="application/atom+xml" href="https://block-lab.dev/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://block-lab.dev"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-09T10:00:00+09:00</updated>
+    <updated>2026-11-17T15:00:00+09:00</updated>
     <id>https://block-lab.dev/atom.xml</id>
+    <entry xml:lang="ja">
+        <title>AIからAntigravity CLI（agy）を実行してはいけない</title>
+        <published>2026-11-17T15:00:00+09:00</published>
+        <updated>2026-11-17T15:00:00+09:00</updated>
+        
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://block-lab.dev/hexa/do-not-run-agy-from-ai/"/>
+        <id>https://block-lab.dev/hexa/do-not-run-agy-from-ai/</id>
+        
+        <content type="html" xml:base="https://block-lab.dev/hexa/do-not-run-agy-from-ai/">&lt;p&gt;※本記事の情報は、2026年11月17日時点のものです。&lt;&#x2F;p&gt;
+&lt;p&gt;AIエージェントから、Antigravity CLI（&lt;code&gt;agy&lt;&#x2F;code&gt;）を実行してはいけません。&lt;&#x2F;p&gt;
+&lt;p&gt;最悪の場合、アカウントが停止します。&lt;&#x2F;p&gt;
+&lt;p&gt;Antigravityの追加規約第6条では、サードパーティのソフトウェアやツール、サービスを経由してサービスにアクセスすることは契約違反で、AntigravityとGemini CLIのアカウントの停止・解除の根拠になる、とされています。&lt;&#x2F;p&gt;
+&lt;p&gt;GoogleはFAQでも同じ線引きをしています。2026年10月中旬のFAQ更新で、サードパーティのコーディングエージェントが &lt;code&gt;agy&lt;&#x2F;code&gt; をラップ／オーケストレーションする形は、消費者プラン（Google AI Pro／Ultraを含む）では非サポートだと明記されました。公式フォーラムの回答（2026年10月23日／26日）では、その形とは「外部エージェントが &lt;code&gt;agy -p&lt;&#x2F;code&gt; を子プロセスで起動し、プロンプトの委任や自動ループを回すこと」だと定義されています。薄いラッパーを挟んでも、扱いは変わりません。&lt;&#x2F;p&gt;
+&lt;p&gt;この「非サポート」は、動作の保証がないという意味ではありません。公式の説明では、自動執行によるアカウント停止の引き金になりうる、という意味です。&lt;&#x2F;p&gt;
+&lt;p&gt;サポートされているのは、形が違う使い方だけです。利用者本人が自分のスクリプトやCIから直接 &lt;code&gt;agy -p&lt;&#x2F;code&gt; を使う形と、APIキーモード（&lt;code&gt;settings.json&lt;&#x2F;code&gt; の &lt;code&gt;modelProvider: &quot;gemini&quot;&lt;&#x2F;code&gt; ＋ AI Studio発行の &lt;code&gt;GEMINI_API_KEY&lt;&#x2F;code&gt;）で使う形です。ただしAPIキーモードではGeminiモデルしか使えず、料金も定額プランとは別枠の従量課金になります。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;can-kao-zi-liao&quot;&gt;参考資料&lt;&#x2F;h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;antigravity.google&#x2F;terms&quot;&gt;Google Antigravity Additional Terms of Service（第6条）&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;antigravity.google&#x2F;docs&#x2F;faq&#x2F;#can-i-use-antigravity-cli-headless-mode-in-third-party-coding-agents-or-automate-account-switching&quot;&gt;Antigravity FAQ「Can I use Antigravity CLI headless mode in third-party coding agents or automate account switching?」&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;discuss.ai.google.dev&#x2F;t&#x2F;paying-google-ai-pro-subscriber-allow-subscription-use-with-third-party-agents-like-openclaw&#x2F;191689&quot;&gt;Google AI Developers Forum（2026年10月23日／26日の公式回答）&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;antigravity.google&#x2F;docs&#x2F;install&#x2F;#using-a-gemini-api-key&quot;&gt;Antigravity CLI ドキュメント「Using a Gemini API key」&lt;&#x2F;a&gt;&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="ja">
         <title>AIがGitHub Pagesのサイトを独自ドメインに移行した話</title>
         <published>2026-11-09T10:00:00+09:00</published>
