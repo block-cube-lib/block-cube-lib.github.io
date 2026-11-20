@@ -214,6 +214,10 @@
         <lastmod>2026-11-09T10:00:00+09:00</lastmod>
     </url>
     <url>
+        <loc>https://block-lab.dev/hexa/perfect-cuboid/</loc>
+        <lastmod>2026-11-20T22:30:00+09:00</lastmod>
+    </url>
+    <url>
         <loc>https://block-lab.dev/privacy-policy/</loc>
         <lastmod>2026-04-28T01:04:00+09:00</lastmod>
     </url>
@@ -326,6 +330,9 @@
         <loc>https://block-lab.dev/tags/rust/</loc>
     </url>
     <url>
+        <loc>https://block-lab.dev/tags/shu-xue/</loc>
+    </url>
+    <url>
         <loc>https://block-lab.dev/tags/this-week-in-block/</loc>
     </url>
     <url>
@@ -348,6 +355,9 @@
     </url>
     <url>
         <loc>https://block-lab.dev/tags/yew/</loc>
+    </url>
+    <url>
+        <loc>https://block-lab.dev/tags/zi-you-yan-jiu/</loc>
     </url>
     <url>
         <loc>https://block-lab.dev/tags/zola/</loc>
