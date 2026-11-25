@@ -5,8 +5,80 @@
     <link rel="self" type="application/atom+xml" href="https://block-lab.dev/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://block-lab.dev"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-23T16:00:00+09:00</updated>
+    <updated>2026-11-24T17:22:00+09:00</updated>
     <id>https://block-lab.dev/atom.xml</id>
+    <entry xml:lang="ja">
+        <title>WebGPUではtextureSampleを分岐の中で呼ぶとテクスチャが読めなくなる</title>
+        <published>2026-11-24T17:22:00+09:00</published>
+        <updated>2026-11-24T17:22:00+09:00</updated>
+        
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://block-lab.dev/hexa/texturesample-in-branch/"/>
+        <id>https://block-lab.dev/hexa/texturesample-in-branch/</id>
+        
+        <content type="html" xml:base="https://block-lab.dev/hexa/texturesample-in-branch/">&lt;h2 id=&quot;yao-yue&quot;&gt;要約&lt;&#x2F;h2&gt;
+&lt;p&gt;WebGPUでは、ピクセルシェーダーの中で、条件によってテクスチャを読み込むコードを書くと、読み込みに失敗します。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;wgsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #51597D;font-style: italic;&quot;&gt;&#x2F;&#x2F; 失敗する例：条件を満たすときだけ読む&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;if&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; condition&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;    let&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; textureSample&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;texture&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; sampler&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; uv&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;).&lt;&#x2F;span&gt;&lt;span&gt;rgb&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;    col&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; +=&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;下記のように、条件に関わらず読み込むようにすれば失敗しません。読み込んだ結果を使うかどうかは、条件で分けます。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;wgsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #51597D;font-style: italic;&quot;&gt;&#x2F;&#x2F; 失敗しない例：無条件に読む&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;let&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; textureSample&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;texture&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; sampler&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; uv&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;).&lt;&#x2F;span&gt;&lt;span&gt;rgb&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;col&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; +=&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; *&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; select&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt;0.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 1.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; condition&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;);&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;後述の具体例では、&lt;code&gt;texture&lt;&#x2F;code&gt; が目のテクスチャ、&lt;code&gt;condition&lt;&#x2F;code&gt; が「目かどうか」の条件です。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;yaritakatutakoto&quot;&gt;やりたかったこと&lt;&#x2F;h2&gt;
+&lt;p&gt;出発点は、頂点の値が条件を満たすときだけテクスチャを読み込みたい、という処理です。&lt;&#x2F;p&gt;
+&lt;p&gt;具体例は、3Dモデルの目を光らせる処理です。ドットマトリクスのテクスチャ（モデルの表面に貼る画像）を用意し、目の頂点にだけ貼ります。頂点には「目かどうか」の印（&lt;code&gt;in.tint.a&lt;&#x2F;code&gt;、目なら1、それ以外は0）を付けてあります。&lt;&#x2F;p&gt;
+&lt;p&gt;シェーダ（WGSL）でテクスチャを読む関数は &lt;code&gt;textureSample&lt;&#x2F;code&gt; です。貼る位置（UV座標）を渡すと、その場所の色が返ります。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;xiu-zheng-qian-nokodo&quot;&gt;修正前のコード&lt;&#x2F;h2&gt;
+&lt;p&gt;目の部分だけで読めば無駄がないと考えて、こう書きました。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;wgsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #51597D;font-style: italic;&quot;&gt;&#x2F;&#x2F; 目なら、目のテクスチャを読んで光らせる&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;if&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; in&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;tint&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;a &lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 0.5&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;    let&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; textureSample&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;eye_tex&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; eye_smp&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; in&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;uv&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;).&lt;&#x2F;span&gt;&lt;span&gt;rgb&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;    col&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; +=&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; *&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 3.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;&lt;code&gt;in.tint.a&lt;&#x2F;code&gt; は頂点ごとに違う値です。つまり、この &lt;code&gt;if&lt;&#x2F;code&gt; はピクセルごとに通るかどうかが変わる分岐（データ依存の分岐）です。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;fa-sheng-sitaxian-xiang&quot;&gt;発生した現象&lt;&#x2F;h2&gt;
+&lt;p&gt;この書き方では、テクスチャが読めません。画面が真っ黒になりました。&lt;&#x2F;p&gt;
+&lt;p&gt;発生する条件は、描画をWebGPU経路で実行したときです。確認したのはWebGPUが使えるAndroidのChromeですが、WebGPU経路で起きる問題なので、デスクトップのWebGPUでも同じエラーになります。WebGL2経路では発生しません（理由は後述します）。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;fa-sheng-sitaera&quot;&gt;発生したエラー&lt;&#x2F;h3&gt;
+&lt;blockquote&gt;
+&lt;p&gt;RenderPipeline &quot;model&quot; is invalid due to a previous error&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;シェーダが検証でエラーになり、そのシェーダを使うパイプラインが無効になったことを示すエラーです。無効になるのはモデルのパイプラインだけですが、私の試作では全ての描画をまとめて送っていたため、画面全体が消えて見えました。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;xiu-zheng-hou-nokodo&quot;&gt;修正後のコード&lt;&#x2F;h2&gt;
+&lt;p&gt;呼び出しを分岐の外に移して無条件に読みます。条件は、読み込んだ色を足すところで使います。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;wgsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #51597D;font-style: italic;&quot;&gt;&#x2F;&#x2F; 全ピクセルで無条件に読む&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;let&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; =&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; textureSample&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;eye_tex&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; eye_smp&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; in&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;uv&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;).&lt;&#x2F;span&gt;&lt;span&gt;rgb&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #51597D;font-style: italic;&quot;&gt;&#x2F;&#x2F; 目の頂点だけに効かせる&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt;col&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; +=&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; e&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; *&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 3.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; *&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt; select&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;(&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt;0.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 1.0&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;span style=&quot;color: #C0CAF5;&quot;&gt; in&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;tint&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;.&lt;&#x2F;span&gt;&lt;span&gt;a &lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #FF9E64;&quot;&gt; 0.5&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;);&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;&lt;code&gt;select(偽のときの値, 真のときの値, 条件)&lt;&#x2F;code&gt; は、条件で2つの値から1つを選ぶ関数です。目でなければ0.0が選ばれるので、読み込んだ色は足されません。目なら1.0が選ばれて、色が足されます。&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;code&gt;textureSample&lt;&#x2F;code&gt; の呼び出し自体は分岐の外にあり、全ピクセルが実行します。条件は、読み込んだ色を足すかどうかの切り替えにだけ使います。&lt;&#x2F;p&gt;
+&lt;p&gt;目以外の部分でも読み込みは走ります（無駄にはなります）。修正後は端末で描画を確認しました。&lt;&#x2F;p&gt;
+&lt;p&gt;なお、ミップマップの自動選択が要らない場合は、分岐の中でも呼べる &lt;code&gt;textureSampleLevel&lt;&#x2F;code&gt; でレベルを明示する方法もあります（例：&lt;code&gt;textureSampleLevel(eye_tex, eye_smp, in.uv, 0.0)&lt;&#x2F;code&gt; を分岐の中に書く）。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;nazefen-qi-nozhong-dehadu-menainoka&quot;&gt;なぜ分岐の中では読めないのか&lt;&#x2F;h2&gt;
+&lt;p&gt;&lt;code&gt;textureSample&lt;&#x2F;code&gt; は、色を読むときに、どの縮小版を使うかも決めています。&lt;&#x2F;p&gt;
+&lt;p&gt;テクスチャには、遠くから見たときのための縮小版（ミップマップ）が用意されています。使う縮小版は「隣のピクセルと比べて、UVがどれだけ変化しているか」で決まります。この変化量が、暗黙的に求められる微分（implicit derivatives）です。&lt;&#x2F;p&gt;
+&lt;p&gt;GPUはピクセルを小さなグループでまとめて処理し、微分はグループ内の隣同士の差から求めます。ところがグループの中で分岐が分かれると、片方のピクセルは &lt;code&gt;textureSample&lt;&#x2F;code&gt; を実行し、隣のピクセルは実行しない、ということが起きます。その場合、差が取れず、微分が決まりません。&lt;&#x2F;p&gt;
+&lt;p&gt;WGSLとWebGPUでは、&lt;code&gt;textureSample&lt;&#x2F;code&gt; を呼べるのは一様制御フロー（uniform control flow）の中だけと決まっています。一様制御フローとは、グループ内の全ピクセルが必ず同じ経路を通ると保証できる場所のことです。条件が全ピクセルで同じ値（たとえばプログラム全体で共通の設定値）ならよいのですが、頂点ごとに違う値で分かれる分岐の中は当てはまりません。&lt;&#x2F;p&gt;
+&lt;p&gt;決まりに反したシェーダは、実行時の不具合として現れるのではなく、検証の段階でエラーになります。そのため、テクスチャは1ピクセルも読まれません。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;nazeqi-dukunogachi-retaka&quot;&gt;なぜ気づくのが遅れたか&lt;&#x2F;h2&gt;
+&lt;p&gt;検証に使っていたブラウザにはWebGPUのアダプタがなく、常にWebGL2経由で動いていました。WebGL2では、シェーダはGLSLに変換され、分岐の中のテクスチャ読み込みが通ってしまいます。微分が不定になるだけで、描画できてしまうのです。&lt;&#x2F;p&gt;
+&lt;p&gt;もう1つは、検証エラーを受け取る仕組みを入れていなかったことです。当初は画面に何のエラーも出ていませんでした。捕捉されないエラーを画面に表示する仕組み（&lt;code&gt;device.on_uncaptured_error&lt;&#x2F;code&gt;）を入れて、初めてエラーが見えました。モバイルではコンソールが見えないため、表示は最初の1件だけに絞りました。それまでは表示経路の問題だと思い込んでいました。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;matome&quot;&gt;まとめ&lt;&#x2F;h2&gt;
+&lt;p&gt;いずれかの分岐で使う可能性があるテクスチャは、分岐の外で必ず読み込む。読み込んだ値を使うかどうかは、各分岐の中で決めてよい。&lt;&#x2F;p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="ja">
         <title>7つ目の整数 — 完全直方体を触れる展示にした</title>
         <published>2026-11-23T16:00:00+09:00</published>
