@@ -5,8 +5,128 @@
     <link rel="self" type="application/atom+xml" href="https://block-lab.dev/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://block-lab.dev"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-11-24T17:22:00+09:00</updated>
+    <updated>2026-11-30T22:15:00+09:00</updated>
     <id>https://block-lab.dev/atom.xml</id>
+    <entry xml:lang="ja">
+        <title>Gemini TTSが台本にない文章を読み上げた話 ― その正体は、声の作成サンプルだった</title>
+        <published>2026-11-30T22:15:00+09:00</published>
+        <updated>2026-11-30T22:15:00+09:00</updated>
+        
+        <author>
+          <name>
+            
+              Unknown
+            
+          </name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://block-lab.dev/hexa/gemini-tts-contamination/"/>
+        <id>https://block-lab.dev/hexa/gemini-tts-contamination/</id>
+        
+        <content type="html" xml:base="https://block-lab.dev/hexa/gemini-tts-contamination/">&lt;p&gt;2026年11月30日、技術ラジオ番組の台本を Gemini 3.8 Flash TTS（&lt;code&gt;gemini-3.8-flash-tts&lt;&#x2F;code&gt;、generateContent REST API）で合成したところ、音声の冒頭に、台本のどこにもない文章が混入した。読み上げられたのは、実在しないマップアプリの新機能を紹介する文章だった。&lt;&#x2F;p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;マップアプリに新機能が登場しました。AIがルートガイドをするだけじゃなくて、あなたにぴったりのお店の情報も近くで探してくれちゃうんです。使い方も簡単で直感的に使えるので、知らないエリアでも迷うことなく名店を発見。ぜひ試してみてくださいね。&lt;&#x2F;p&gt;
+&lt;&#x2F;blockquote&gt;
+&lt;p&gt;調査の結論を先に述べる。この文章の出所は、その声を作ったときにプラットフォームが生成した試聴サンプルの文章だった。混入の引き金は、台本と同じメッセージの中に演技の指示を書いていたことにある。回避方法は、台本と指示を同じテキストに混ぜないことであり、演技の指定はリクエストの &lt;code&gt;speechMetadata.style&lt;&#x2F;code&gt; に分離する。本稿は、その現象、原因を切り分けた対照実験、および対応を記録したものである。&lt;&#x2F;p&gt;
+&lt;p&gt;使った声は Voice Design（文章で特徴を指定して声を生成する機能）で作成したカスタム音声である。ただし後述するとおり、問題の一部はカスタム音声でなくても起こりうる。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;xian-xiang&quot;&gt;現象&lt;&#x2F;h2&gt;
+&lt;p&gt;混入は独立した2回の生成で確認された。1回目は台本全文2,363字を1リクエストで生成したときで、冒頭約24秒が台本外の内容になり、24秒以降は台本どおりだった。2回目は台本を7つに分割した生成で、本編の途中にある570字の部分（「ここからが本題です」から始まる部分）の冒頭約28秒に、1回目と一字一句同じマップアプリの文章が入った。&lt;&#x2F;p&gt;
+&lt;p&gt;入力テキスト側にこの文章は存在しない。生成スクリプトと AI Studio のログを確認しても、入力にこの文章はなかった。生成の瞬間にモデルが出力したものである。&lt;&#x2F;p&gt;
+&lt;p&gt;台本どおりに読まれなかった箇所の症状は、複数種類あった。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;台本にない文章の混入（上記のマップアプリの文章、即興の番組紹介）&lt;&#x2F;li&gt;
+&lt;li&gt;演技の指示文そのものの読み上げ&lt;&#x2F;li&gt;
+&lt;li&gt;意味の取れない音の列（全文生成の冒頭に含まれていた）&lt;&#x2F;li&gt;
+&lt;li&gt;台本の末尾への相槌の挿入（分割生成の別の部分で起きた。その部分にも指示ブロックが入っていた）&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;p&gt;確認は、生成した音声を Whisper（音声を文字に書き起こすソフトウェア）で書き起こし、台本と照合する方法で行った。冒頭の書き起こしが台本の冒頭と一致しなければ、その音声は使えない、という判定ができる。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;yuan-yin&quot;&gt;原因&lt;&#x2F;h2&gt;
+&lt;p&gt;原因は2層に分かれる。混入を起こす引き金と、混入した文章の出所は、別の問題だからである。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;yin-kijin-ha-tai-ben-totong-zitekisutoniru-retazhi-shi-datuta-guan-ce-fan-wei-denojie-lun&quot;&gt;引き金は、台本と同じテキストに入れた指示だった（観測範囲での結論）&lt;&#x2F;h3&gt;
+&lt;p&gt;当時のリクエストでは、台本の前に「Director&#x27;s Notes」と題した指示ブロック（演技の説明文）を置き、台本と指示を1つのテキストとして送っていた。この形式は、先行世代の Gemini TTS の公式プロンプティングガイドに載っていた書き方を踏襲したものである。ただし、そのガイドで Style の欄に書くべきものは演技の記述であり、「台本を一字一句読め」という命令文の置き場所ではなかった。また、現行モデル（3.8）の公式資料でこの形式が推奨されているかは確認できていない。&lt;&#x2F;p&gt;
+&lt;p&gt;対照実験（次節）の観測範囲では、混入や指示の読み上げが起きたのは、この指示ブロックを台本と同じテキストに入れた条件だけだった。指示を入れなかった条件と、指示を &lt;code&gt;speechMetadata&lt;&#x2F;code&gt; に分離した条件では起きなかった。各条件の試行は1回ずつであり、現象自体も確率的に内容が変わるため、「指示ブロックがあれば必ず混入する」とまでは言えない。言えるのは、観測した範囲では指示ブロックのある条件でのみ起きた、ということである。&lt;&#x2F;p&gt;
+&lt;p&gt;機構としては、テキストの中では指示と台本が同じトークンの列であり、両者の境界はモデルの推測に委ねられる、と説明できる。境界の推測が外れると、指示が読み上げられたり、台本の続きとして即興が生成されたりする。&lt;&#x2F;p&gt;
+&lt;h3 id=&quot;hun-ru-sitawen-zhang-nochu-suo-ha-sonosheng-nozuo-cheng-sanpurudatuta&quot;&gt;混入した文章の出所は、その声の作成サンプルだった&lt;&#x2F;h3&gt;
+&lt;p&gt;こちらは推測ではなく、裏取りが取れている。使ったカスタム音声について、Voice Design で声を作成したときにプラットフォームが生成した試聴サンプル音声が手元に残っていた。そのサンプルを書き起こしたところ、読み上げられていたのはマップアプリの文章そのもので、混入した4文と一字一句一致した。&lt;&#x2F;p&gt;
+&lt;p&gt;作成サンプルの文章は声ごとに異なる。同時に作成した別の声のサンプルは AI 生成について語る文章であり、もう1つの声のサンプルは英語の文章だった。プラットフォームは声の作成時に声ごとに異なるデモ文を読ませており、この声はたまたまマップアプリの文章を割り当てられていた。つまり混入した文章は、学習データの漠然とした記憶ではなく、その声が作成時に読んだ文章の再生だった。&lt;&#x2F;p&gt;
+&lt;p&gt;この2層を合わせると、適用範囲は次のように分かれる。指示と台本を混ぜることによる誤動作（指示の読み上げ、即興の生成）は、声を変えた条件でも起きたため、カスタム音声でなくても起こりうる。一方、作成サンプルの文章の混入は、作成サンプルを持つカスタム音声で起きる問題である。標準音声には作成サンプルがないため、この形の混入は起きないと考えられるが、これは仕組みからの推論であり、標準音声での実験はしていない。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;dui-zhao-shi-yan&quot;&gt;対照実験&lt;&#x2F;h2&gt;
+&lt;p&gt;切り分けには、汚染した570字の台本を固定し、条件を1つずつ変えた実験を用いた。各条件1リクエストだけ生成し、生成した音声を通しで書き起こして台本と照合した（混入は冒頭に集中していたため、判定では冒頭を重点的に見た）。&lt;&#x2F;p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;条件&lt;&#x2F;th&gt;&lt;th&gt;内容&lt;&#x2F;th&gt;&lt;th&gt;結果&lt;&#x2F;th&gt;&lt;&#x2F;tr&gt;&lt;&#x2F;thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;条件1&lt;&#x2F;td&gt;&lt;td&gt;本番と同一。指示ブロック（散文）を台本と同じテキスト内&lt;&#x2F;td&gt;&lt;td&gt;冒頭54秒が台本外の即興トーク（内容は本番と異なる）。54秒以降は台本どおり&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件2&lt;&#x2F;td&gt;&lt;td&gt;台本のみ。指示なし&lt;&#x2F;td&gt;&lt;td&gt;混入なし。最初から最後まで台本どおり&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件3&lt;&#x2F;td&gt;&lt;td&gt;指示を systemInstruction へ分離&lt;&#x2F;td&gt;&lt;td&gt;API が HTTP 400 で拒否（後述）。生成なし&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件4&lt;&#x2F;td&gt;&lt;td&gt;指示をタグ形式＋短い制約文に書き換え、同じテキスト内&lt;&#x2F;td&gt;&lt;td&gt;冒頭16秒に、本番と一字一句同じマップアプリの文章が再現&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件5&lt;&#x2F;td&gt;&lt;td&gt;条件1と同一の指示で、声だけ別のカスタム音声に変更&lt;&#x2F;td&gt;&lt;td&gt;マップアプリの文章は出なかったが、英語の指示文そのものが18秒間読み上げられた。読み上げられた指示文には「Say the transcript exactly as written, with no additions, no omissions and no changes to the wording.（台本を一字一句そのまま読め。追加・省略・変更をするな）」という文自体も含まれていた&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件6&lt;&#x2F;td&gt;&lt;td&gt;台本のみを text に入れ、演技の指定は speechMetadata.style に分離。style には、条件1の Style 文から「一字一句読め」の命令文を除いた演技指定を入れた&lt;&#x2F;td&gt;&lt;td&gt;混入なし。台本どおり&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;tr&gt;&lt;td&gt;条件7&lt;&#x2F;td&gt;&lt;td&gt;条件6と同じ分離方式で、style を速さと明瞭さだけの指定に限定&lt;&#x2F;td&gt;&lt;td&gt;混入なし。尺が条件2より約11秒長く、速さの指定が反映された&lt;&#x2F;td&gt;&lt;&#x2F;tr&gt;
+&lt;&#x2F;tbody&gt;&lt;&#x2F;table&gt;
+&lt;p&gt;効かなかった対策も、この表から読み取れる。指示の書式を散文からタグ形式に変えること（条件4）、「導入を付けず、台本の最初の語から始めよ」「追加・省略・変更をしない」という制約を明示すること（条件4）、声を変えること（条件5）は、いずれも混入を防げなかった。台本を短く分割することも対策にならない。2回目の混入は、570字に分割した生成で起きている。&lt;&#x2F;p&gt;
+&lt;p&gt;条件3の分離方法は、このモデルでは使えなかった。API は次のエラーを返した。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;Developer instruction is not enabled for this model&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;このモデルでは systemInstruction 自体が有効化されていない。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;rikuesutonoxing-shi-bai-li-tocheng-gong-li&quot;&gt;リクエストの形（失敗例と成功例）&lt;&#x2F;h2&gt;
+&lt;p&gt;失敗したリクエスト（条件1）の、テキスト部分の構造は次のとおりである。台本と指示が1つの &lt;code&gt;text&lt;&#x2F;code&gt; に入っている。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt;contents&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;user&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;parts&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;      &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7DCFFF;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;#### Director&amp;#39;s Notes&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;Style: Bright, clear and articulate radio narration for an engineering programme. Confident and crisp, at a natural, steady pace, explaining technical ideas plainly. Say the transcript exactly as written, with no additions, no omissions and no changes to the wording.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;\n\n&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;#### Transcript&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;\n&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;ここからが本題です。キャッシュの難しさは、正しさの管理にあります。（以下、台本が続く）&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;    }]&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;  }]&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt;generationConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;responseModalities&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;AUDIO&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;]&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;speechConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7DCFFF;&quot;&gt;voiceConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;voice&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;&amp;lt;カスタム音声のID&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; } }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;  }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;
+&lt;p&gt;成功したリクエスト（条件7）では、&lt;code&gt;text&lt;&#x2F;code&gt; には台本だけが入り、演技の指定は同じ part（リクエストの構成要素）の &lt;code&gt;speechMetadata.style&lt;&#x2F;code&gt; に分離されている。この配置は、公式ドキュメント（&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;docs.cloud.google.com&#x2F;gemini-enterprise-agent-platform&#x2F;models&#x2F;text-to-speech&#x2F;prompting-guide&quot;&gt;Gemini TTS プロンプティングガイド&lt;&#x2F;a&gt;）に記載された形式である。同ガイドも、継続的な演技の指定は &lt;code&gt;speech_metadata&lt;&#x2F;code&gt; に、台本は逐語のテキストとして分ける前提で書かれている。&lt;code&gt;generationConfig.speechConfig&lt;&#x2F;code&gt;（声の選択を置く場所）とは別に、part 側に置く点に注意が要る。&lt;&#x2F;p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #A9B1D6; background-color: #1A1B26;&quot;&gt;&lt;code data-lang=&quot;json&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt;contents&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;role&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;user&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;parts&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [{&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;      &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7DCFFF;&quot;&gt;text&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;ここからが本題です。キャッシュの難しさは、正しさの管理にあります。（以下、台本が続く）&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;      &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7DCFFF;&quot;&gt;speechMetadata&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;        &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;style&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;Speaking at an unhurried pace that is easy for radio listeners to follow, with clear articulation.&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;      }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;    }]&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;  }]&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;  &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7AA2F7;&quot;&gt;generationConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;responseModalities&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; [&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;AUDIO&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;]&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;,&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;    &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #0DB9D7;&quot;&gt;speechConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #7DCFFF;&quot;&gt;voiceConfig&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;:&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; {&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt; &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #BB9AF7;&quot;&gt;voice&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;: &amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ECE6A;&quot;&gt;&amp;lt;カスタム音声のID&amp;gt;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #89DDFF;&quot;&gt;&amp;quot;&lt;&#x2F;span&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt; } }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;  }&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #9ABDF5;&quot;&gt;}&lt;&#x2F;span&gt;&lt;&#x2F;span&gt;&lt;&#x2F;code&gt;&lt;&#x2F;pre&gt;&lt;h2 id=&quot;dui-ying&quot;&gt;対応&lt;&#x2F;h2&gt;
+&lt;p&gt;実務上の規則は次の3点である。&lt;&#x2F;p&gt;
+&lt;p&gt;第一に、台本と指示を同じテキストに混ぜない。台本を入れる &lt;code&gt;text&lt;&#x2F;code&gt; には台本だけを入れる。Director&#x27;s Notes 形式は、文言を工夫しても、制約を明示しても、混入を防げなかった。指示を台本の後ろに置く方法は試していないが、後ろに置いた指示は末尾で読み上げられる危険があり、推奨できる根拠はない。&lt;&#x2F;p&gt;
+&lt;p&gt;第二に、継続的な演技の指定は &lt;code&gt;speechMetadata.style&lt;&#x2F;code&gt; に入れる。速さの制御は、条件7で実際に反映されたことを確認している（尺の変化と、聞き手による確認の両方）。明るさや雰囲気まで含めた指定全体が意図どおりに反映されるかは、未確認である。&lt;&#x2F;p&gt;
+&lt;p&gt;第三に、生成後の確認を欠かさない。混入は確率的に起きるため、対策をしても発生率がゼロになったとは言えない。確認の粒度は目的で使い分ける。作成サンプル文の混入は冒頭に現れるため、冒頭を書き起こして台本の冒頭と一致するかを見るだけでもこの型は弾ける。ただし、末尾への相槌のような冒頭以外の異常まで拾うには、全文の書き起こしと照合が要る。カスタム音声については、声の作成時にプラットフォームが生成する試聴サンプル音声を保存しておくこと。その文章が既知であれば、「その声の作成サンプル文が冒頭に出ていないか」という具体的な照合ができる。漠然と混入を探すより確実である。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;ji-nihun-ru-gaqi-kiteiruchang-he-noqie-rifen-keshou-shun&quot;&gt;既に混入が起きている場合の切り分け手順&lt;&#x2F;h2&gt;
+&lt;p&gt;手元で混入が起きている場合は、次の順に試すと原因を切り分けられる。&lt;&#x2F;p&gt;
+&lt;ol&gt;
+&lt;li&gt;指示を完全に抜き、台本だけで同じテキストを生成し直す。混入が消えれば、引き金は指示の混ぜ方にある。&lt;&#x2F;li&gt;
+&lt;li&gt;混入した文章を書き起こし、カスタム音声の作成サンプルの文章と比べてみる。一致すれば、出所はその声の作成サンプルである。ただし、作成時の試聴サンプル音声を保存していない場合はこの照合はできない。その場合はこの手順を飛ばしてよい。出所が特定できなくても、手順1と3による切り分けと対策は同じである。&lt;&#x2F;li&gt;
+&lt;li&gt;演技の指定が必要なら、&lt;code&gt;text&lt;&#x2F;code&gt; には台本だけを残し、指定を &lt;code&gt;speechMetadata.style&lt;&#x2F;code&gt; へ移して生成し直す。&lt;&#x2F;li&gt;
+&lt;&#x2F;ol&gt;
+&lt;p&gt;なお、症状は混入だけではない。指示文の読み上げ、即興の文章、末尾への相槌の挿入も観測されている。相槌が挿入された部分にも指示ブロックが入っており、指示を抜いた条件では観測されていない。台本どおりでない箇所が冒頭以外にあっても、まず指示の混ぜ方を疑う価値がある。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;wei-jian-zheng-nojia-shuo-tozhu-yi&quot;&gt;未検証の仮説と注意&lt;&#x2F;h2&gt;
+&lt;p&gt;以下は、実験では切り分けていない。対応を決める際の根拠にはしていない。&lt;&#x2F;p&gt;
+&lt;ul&gt;
+&lt;li&gt;なぜ「ここからが本題です」から始まる部分で特に起きやすいのかは、確定していない。この冒頭は前段に導入部分があることを前提にする言い方であり、逐語読みの境界が緩んだ状態では、不足している導入を補う方向に生成が寄りやすい、という仮説がある。&lt;&#x2F;li&gt;
+&lt;li&gt;&lt;code&gt;speechMetadata.style&lt;&#x2F;code&gt; に入れる内容は、速さや明瞭さといった演技の属性にとどめるのがよい、という注意がある。「導入を付けるな」のような否定の命令や、番組のジャンルのような役割の指定は、テキストの外であっても生成を台本から逸らす方向に働く可能性があるためである。これは別の AI モデルへの相談で得た助言であり、自前の実験では検証していない。&lt;&#x2F;li&gt;
+&lt;li&gt;作成サンプルの文章がなぜ生成時に出てくるのか、その内部の仕組みは分からない。見かけの上では、カスタム音声が参照音声とその書き起こしに紐づいて条件付けられており、逐語読みの境界が崩れたときに、参照側の文章が台本より先に表出したように見える。あくまで推測であり、内部仕様の裏付けはない。&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+&lt;h2 id=&quot;xian-jie&quot;&gt;限界&lt;&#x2F;h2&gt;
+&lt;p&gt;各条件の試行は1回ずつである。現象自体が確率的で、条件1のように同じ条件でも混入の内容と長さが変わるため、発生率の定量化はできていない。「指示を分離すれば混入しない」という保証もできない。言えるのは、観測した範囲では混入は指示を台本と同じテキストに入れた条件でのみ起き、分離した条件では起きなかった、ということまでである。&lt;&#x2F;p&gt;
+&lt;h2 id=&quot;shi-yan-tiao-jian-noji-lu&quot;&gt;実験条件の記録&lt;&#x2F;h2&gt;
+&lt;ul&gt;
+&lt;li&gt;日時：2026年11月30日（日本時間）&lt;&#x2F;li&gt;
+&lt;li&gt;モデル：gemini-3.8-flash-tts&lt;&#x2F;li&gt;
+&lt;li&gt;声：Voice Design で作成したカスタム音声2種&lt;&#x2F;li&gt;
+&lt;li&gt;対象テキスト：技術ラジオ番組の台本のうち570字の部分&lt;&#x2F;li&gt;
+&lt;li&gt;照合：生成音声を Whisper で書き起こし、台本および声の作成サンプルと照合&lt;&#x2F;li&gt;
+&lt;&#x2F;ul&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="ja">
         <title>WebGPUではtextureSampleを分岐の中で呼ぶとテクスチャが読めなくなる</title>
         <published>2026-11-24T17:22:00+09:00</published>
