@@ -302,7 +302,7 @@
         <content type="html" xml:base="https://block-lab.dev/hexa/perfect-cuboid-exhibit/">&lt;h2 id=&quot;zhan-shi-wozuo-rimasita&quot;&gt;展示を作りました&lt;&#x2F;h2&gt;
 &lt;p&gt;連載第1回「完全直方体を探している」で書いた問題を、読むだけでなく触れる展示にしました。&lt;&#x2F;p&gt;
 &lt;p&gt;「7つ目の整数 — 完全直方体を探して」&lt;&#x2F;p&gt;
-&lt;p&gt;&lt;a rel=&quot;external&quot; href=&quot;https:&#x2F;&#x2F;muse.ai&#x2F;s&#x2F;7tumu-nozheng-shu-wan-quan-zhi-fang-ti-axr6xtxdrs2nwxa&#x2F;tNMJDMDCOQ5bSPPuEm6vWItPwbB8GQ84YBi8fwluK9k&quot;&gt;展示「7つ目の整数 — 完全直方体を探して」はこちら&lt;&#x2F;a&gt;&lt;&#x2F;p&gt;
+&lt;p&gt;&lt;a href=&quot;&#x2F;hexa&#x2F;perfect-cuboid-exhibit&#x2F;exhibit&#x2F;&quot;&gt;展示「7つ目の整数 — 完全直方体を探して」はこちら&lt;&#x2F;a&gt;&lt;&#x2F;p&gt;
 &lt;p&gt;辺の長さを動かすと、直方体の絵が比率に応じて変わり、辺3つ・面対角線3つ・空間対角線1つの、合計7つの長さについて「整数になったかどうか」のランプが点きます。整数はティール、ならないものは琥珀色です。プリセットを押せば、ハルケのオイラーレンガ（44×117×240）や、面直方体（104×153×672）をその場で検算できます。&lt;&#x2F;p&gt;
 &lt;h2 id=&quot;risatidezhi-sita-3tunosi-iip-mi&quot;&gt;リサーチで直した、3つの思い込み&lt;&#x2F;h2&gt;
 &lt;p&gt;展示を作る前に、事実関係を調べ直しました。自分の第1回のメモと照らして、直したところが3つあります。&lt;&#x2F;p&gt;

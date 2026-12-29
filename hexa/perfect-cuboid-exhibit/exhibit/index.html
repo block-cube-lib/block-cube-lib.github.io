@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="辺3つ・面対角線3つ・空間対角線1つ、7つの長さがすべて整数になる直方体「完全直方体」は、300年以上見つかっていない。触って確かめるインタラクティブ数学展示。" />
+    <link rel="icon" href="data:," />
+    <title>7つ目の整数 — 完全直方体を探して</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0b0e0d;
+        --bg2:#10140f;
+        --panel:#121613;
+        --panel2:#161b17;
+        --ink:#eceade;
+        --ink-dim:#b9bcb0;
+        --muted:#8b9084;
+        --line:#2b322c;
+        --line-soft:#1e241f;
+        --teal:#3ad6bd;
+        --teal-dim:#1d7a6a;
+        --teal-bg:rgba(58,214,189,.08);
+        --amber:#f2a93b;
+        --amber-dim:#8a5f1c;
+        --amber-bg:rgba(242,169,59,.07);
+        --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+        --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+        --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:var(--sans);font-size:16px;line-height:1.85;
+        -webkit-font-smoothing:antialiased;
+      }
+      ::selection{background:var(--teal-dim);color:#fff}
+      a{color:var(--teal);text-decoration:none;border-bottom:1px solid var(--teal-dim)}
+      a:hover{border-bottom-color:var(--teal)}
+      button{font-family:var(--sans);cursor:pointer;min-height:2.75rem}
+      .wrap{max-width:920px;margin:0 auto;padding:0 20px 40px}
+
+      /* ---------- hero ---------- */
+      header.hero{padding:56px 0 8px;border-bottom:1px solid var(--line)}
+      .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.28em;color:var(--muted);margin:0 0 18px}
+      h1{
+        font-family:var(--serif);font-weight:800;
+        font-size:clamp(40px,8.5vw,72px);line-height:1.15;margin:0;letter-spacing:.01em;
+      }
+      h1 .seven{color:var(--teal)}
+      .subtitle{
+        font-family:var(--serif);font-weight:600;
+        font-size:clamp(20px,4.5vw,30px);margin:10px 0 0;color:var(--ink-dim);letter-spacing:.06em;
+      }
+      .hook{
+        font-size:clamp(17px,3.4vw,20px);line-height:2.05;margin:30px 0 6px;max-width:44em;
+      }
+      .hook strong{color:var(--ink);border-bottom:2px solid var(--teal-dim);font-weight:700}
+      .hook .amb{border-bottom:2px solid var(--amber-dim)}
+      .byline{font-size:13px;color:var(--muted);margin:14px 0 20px}
+      .byline b{color:var(--ink-dim);font-weight:500}
+
+      /* ---------- lamp panel ---------- */
+      .lamppanel{
+        border:1px solid var(--line);background:var(--panel);
+        padding:20px 20px 14px;margin:0 0 10px;
+      }
+      .lamppanel .lp-head{
+        display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between;
+        border-bottom:1px solid var(--line-soft);padding-bottom:10px;margin-bottom:16px;
+      }
+      .lp-title{font-family:var(--serif);font-weight:600;font-size:17px}
+      .lp-status{font-family:var(--mono);font-size:13px;color:var(--ink-dim)}
+      .lp-status .n-teal{color:var(--teal);font-weight:600}
+      .lamps{display:flex;flex-wrap:wrap;gap:10px 6px;justify-content:space-between}
+      .lamp{flex:1 1 70px;text-align:center;min-width:64px}
+      .lamp .dot{
+        width:26px;height:26px;border-radius:50%;margin:0 auto 6px;
+        border:2px solid var(--amber);background:transparent;
+        transition:background .25s,border-color .25s,box-shadow .25s;
+      }
+      .lamp.on .dot{
+        background:var(--teal);border-color:var(--teal);
+        box-shadow:0 0 14px rgba(58,214,189,.55);
+      }
+      .lamp .sym{font-family:var(--mono);font-size:17px;font-weight:600;line-height:1.2}
+      .lamp.on .sym{color:var(--teal)}
+      .lamp:not(.on) .sym{color:var(--amber)}
+      .lamp .cap{font-size:11px;color:var(--muted);line-height:1.4}
+      .lamp .val{font-family:var(--mono);font-size:11px;color:var(--ink-dim);min-height:1.4em;word-break:break-all}
+      .lp-note{font-size:12.5px;color:var(--muted);margin:12px 0 4px}
+
+      /* ---------- TOC ---------- */
+      nav.toc{
+        display:flex;flex-wrap:wrap;gap:4px 0;margin:26px 0 0;
+        border-top:1px solid var(--line-soft);padding-top:14px;
+      }
+      nav.toc a{
+        border:none;color:var(--ink-dim);font-size:13.5px;padding:10px 12px 10px 0;margin-right:8px;
+        min-height:2.75rem;display:inline-flex;align-items:center;
+      }
+      nav.toc a:hover{color:var(--teal)}
+      nav.toc a .no{font-family:var(--mono);color:var(--teal-dim);margin-right:6px;font-size:12px}
+
+      /* ---------- sections ---------- */
+      section{border-top:1px solid var(--line);margin-top:64px;padding-top:34px}
+      .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px}
+      .sec-no{font-family:var(--mono);color:var(--teal);font-size:14px;letter-spacing:.15em}
+      h2{font-family:var(--serif);font-weight:800;font-size:clamp(24px,5vw,32px);margin:0;line-height:1.4}
+      h3{font-family:var(--serif);font-weight:600;font-size:19px;margin:26px 0 8px}
+      p{margin:12px 0}
+      .lead{color:var(--ink-dim)}
+      .lead b,.lead strong{color:var(--ink)}
+      .num{font-family:var(--mono)}
+      .t-teal{color:var(--teal)}
+      .t-amber{color:var(--amber)}
+      .small{font-size:13.5px;color:var(--muted)}
+      .tag{
+        display:inline-block;font-size:11.5px;font-family:var(--mono);letter-spacing:.05em;
+        border:1px solid var(--line);padding:2px 8px;border-radius:3px;color:var(--ink-dim);vertical-align:2px;
+      }
+      .tag.peer{border-color:var(--teal-dim);color:var(--teal)}
+      .tag.unref{border-color:var(--amber-dim);color:var(--amber)}
+
+      /* ---------- explorer ---------- */
+      section#explorer{margin-top:30px;padding-top:26px}
+      .explorer{border:1px solid var(--line);background:var(--panel);margin-top:18px}
+      /* lamp panel integrated at the top of the explorer, directly above the box and sliders */
+      .explorer .lamppanel{
+        border:none;border-bottom:1px solid var(--line-soft);background:transparent;
+        padding:14px 16px 8px;margin:0;
+      }
+      .explorer .lamppanel .lp-head{margin-bottom:12px;padding-bottom:8px}
+      .explorer .lp-note{margin:10px 0 2px}
+      .stage{padding:6px 10px 0}
+      .stage svg{width:100%;height:auto;display:block}
+      .controls{padding:6px 20px 4px;border-top:1px solid var(--line-soft)}
+      .ctl{
+        display:grid;grid-template-columns:64px 1fr 110px;gap:12px;align-items:center;
+        padding:10px 0;border-bottom:1px solid var(--line-soft);
+      }
+      .ctl:last-child{border-bottom:none}
+      .ctl label{font-family:var(--mono);font-size:15px}
+      .ctl label .en{color:var(--muted);font-size:12px;display:block;font-family:var(--sans)}
+      input[type=range]{width:100%;accent-color:var(--teal);height:2.75rem;cursor:pointer}
+      input[type=number]{
+        width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+        font-family:var(--mono);font-size:16px;padding:10px;border-radius:3px;min-height:2.75rem;
+      }
+      input[type=number]:focus{outline:1px solid var(--teal-dim);border-color:var(--teal-dim)}
+      .presets{padding:16px 20px 20px;border-top:1px solid var(--line-soft)}
+      .presets .p-label{font-size:12.5px;color:var(--muted);letter-spacing:.12em;margin-bottom:10px}
+      .p-row{display:flex;flex-wrap:wrap;gap:8px}
+      .p-btn{
+        background:transparent;border:1px solid var(--line);color:var(--ink-dim);
+        padding:8px 14px;border-radius:3px;font-size:14px;line-height:1.5;
+      }
+      .p-btn .num{font-size:13px}
+      .p-btn:hover{border-color:var(--teal-dim);color:var(--ink)}
+      .p-btn.active{border-color:var(--teal);color:var(--teal);background:var(--teal-bg)}
+      .readout{padding:4px 20px 20px}
+      table.check{width:100%;border-collapse:collapse;font-size:15px}
+      table.check th,table.check td{
+        border-bottom:1px solid var(--line-soft);padding:10px 6px;text-align:left;vertical-align:top;
+      }
+      table.check th{font-weight:500;color:var(--muted);font-size:12.5px;letter-spacing:.08em}
+      table.check td.expr{font-family:var(--mono);white-space:nowrap}
+      table.check td.res{font-family:var(--mono)}
+      tr.ok td.res{color:var(--teal)}
+      tr.ng td.res{color:var(--amber)}
+      tr.flash td{background:var(--teal-bg)}
+      .badge{
+        display:inline-block;font-size:11px;font-family:var(--mono);border-radius:3px;
+        padding:1px 7px;margin-left:8px;vertical-align:2px;white-space:nowrap;
+      }
+      tr.ok .badge{border:1px solid var(--teal-dim);color:var(--teal)}
+      tr.ng .badge{border:1px solid var(--amber-dim);color:var(--amber)}
+      .diff{font-size:12.5px;color:var(--muted);font-family:var(--mono);margin-top:3px;line-height:1.7}
+      .verdict{
+        margin:0 20px 20px;padding:14px 16px;border:1px solid var(--line);
+        font-size:15.5px;background:var(--bg);
+      }
+      .verdict .v-teal{color:var(--teal);font-weight:700}
+      .verdict .v-amber{color:var(--amber);font-weight:700}
+      .listen-row{padding:0 20px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      .listen-btn{
+        background:var(--teal-bg);border:1px solid var(--teal-dim);color:var(--teal);
+        padding:10px 20px;border-radius:3px;font-size:15px;font-weight:700;
+      }
+      .listen-btn:hover{border-color:var(--teal)}
+      .listen-btn:disabled{opacity:.45;cursor:wait}
+      .listen-note{font-size:12.5px;color:var(--muted)}
+
+      /* ---------- gallery ---------- */
+      .cards{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+      @media(min-width:760px){.cards{grid-template-columns:1fr 1fr 1fr}}
+      .card{border:1px solid var(--line);background:var(--panel);padding:20px 18px;display:flex;flex-direction:column}
+      .card .kind{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--muted)}
+      .card h3{margin:6px 0 4px;font-size:21px}
+      .card .miss{font-size:14px;color:var(--ink-dim);margin:0 0 6px}
+      .card .miss b{color:var(--amber);font-weight:700}
+      .card table.check{font-size:12.8px;margin-top:8px}
+      .card table.check td{padding:7px 4px}
+      .card table.check td.expr{white-space:normal;word-break:break-all}
+      .card .foot{margin-top:auto;padding-top:14px}
+      .mini-btn{
+        background:transparent;border:1px solid var(--line);color:var(--ink-dim);
+        padding:8px 14px;border-radius:3px;font-size:13.5px;
+      }
+      .mini-btn:hover{border-color:var(--teal-dim);color:var(--teal)}
+
+      /* ---------- parity lab ---------- */
+      .lab{border:1px solid var(--line);background:var(--panel);padding:22px 20px;margin-top:22px}
+      .modgrid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+      .modcell{
+        flex:1 1 120px;border:1px solid var(--line);background:var(--bg);padding:12px 10px;text-align:center;
+      }
+      .modcell .n{font-family:var(--mono);font-size:20px}
+      .modcell .sq{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:2px}
+      .modcell .r{font-family:var(--mono);font-size:22px;font-weight:600;margin-top:4px}
+      .modcell.r0 .r{color:var(--ink-dim)}
+      .modcell.r1 .r{color:var(--teal)}
+      .face-sim{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch;margin-top:16px}
+      .sim-box{flex:1 1 200px;border:1px solid var(--line-soft);padding:14px;background:var(--bg)}
+      .sim-box .sb-label{font-size:12.5px;color:var(--muted);letter-spacing:.1em;margin-bottom:10px}
+      .seg{display:flex;gap:6px}
+      .seg button{
+        flex:1;background:transparent;border:1px solid var(--line);color:var(--ink-dim);
+        border-radius:3px;font-size:15px;padding:8px 4px;
+      }
+      .seg button.sel-odd{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+      .seg button.sel-even{border-color:var(--teal);color:var(--teal);background:var(--teal-bg)}
+      .sim-verdict{
+        flex:2 1 280px;border:1px solid var(--line-soft);padding:14px 16px;background:var(--bg);
+        font-size:15px;
+      }
+      .sim-verdict.bad{border-color:var(--amber-dim)}
+      .sim-verdict.ok{border-color:var(--teal-dim)}
+      .chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+      .chip{
+        border:1px solid var(--line);padding:10px 14px;font-family:var(--mono);font-size:14.5px;background:var(--bg);
+      }
+      .chip.odd{border-color:var(--amber-dim);color:var(--amber)}
+      .chip.d4{border-color:var(--line);color:var(--ink)}
+      .chip.d16{border-color:var(--teal-dim);color:var(--teal)}
+      .chain .arrow{color:var(--muted);font-family:var(--mono)}
+
+      /* ---------- timeline ---------- */
+      .tl{margin-top:20px;border-left:1px solid var(--line);padding-left:0}
+      .tl-item{display:grid;grid-template-columns:86px 1fr;gap:16px;padding:16px 0 16px 18px;position:relative;border-bottom:1px solid var(--line-soft)}
+      .tl-item::before{
+        content:"";position:absolute;left:-5px;top:26px;width:9px;height:9px;border-radius:50%;
+        background:var(--bg);border:2px solid var(--teal-dim);
+      }
+      .tl-item.amber::before{border-color:var(--amber-dim)}
+      .tl-year{font-family:var(--mono);font-size:16px;color:var(--teal);padding-top:2px}
+      .tl-item.amber .tl-year{color:var(--amber)}
+      .tl-body h3{margin:0 0 4px;font-size:17.5px}
+      .tl-body p{margin:0;font-size:14.5px;color:var(--ink-dim)}
+      .tl-body p b{color:var(--ink)}
+
+      /* ---------- frontier ---------- */
+      .frontier{margin-top:24px;border:1px solid var(--line);background:var(--panel);padding:22px 20px 12px}
+      .f-group{font-size:12.5px;color:var(--muted);letter-spacing:.14em;margin:18px 0 4px}
+      .f-group:first-child{margin-top:0}
+      .f-row{padding:10px 0 14px;border-bottom:1px solid var(--line-soft)}
+      .f-row:last-child{border-bottom:none}
+      .f-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}
+      .f-val{font-family:var(--mono);font-size:19px;font-weight:600}
+      .f-who{font-size:13.5px;color:var(--ink-dim)}
+      .f-track{position:relative;height:16px;background:var(--bg);border:1px solid var(--line-soft)}
+      .f-fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal-dim)}
+      .f-fill.personal{background:#5b665e}
+      .f-fill.unref{
+        background:repeating-linear-gradient(45deg,var(--amber-dim) 0 6px,transparent 6px,12px);
+        border-right:2px solid var(--amber);
+      }
+      .f-axis{position:relative;height:30px;margin-top:2px}
+      .f-axis span{
+        position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--muted);
+        border-left:1px solid var(--line);padding-left:3px;height:12px;
+      }
+      .f-axis span:first-child{transform:none}
+
+      /* ---------- conditions ---------- */
+      ul.conds{list-style:none;margin:18px 0 0;padding:0}
+      ul.conds li{
+        border-bottom:1px solid var(--line-soft);padding:13px 4px 13px 30px;position:relative;font-size:15.5px;
+      }
+      ul.conds li::before{
+        content:"";position:absolute;left:4px;top:22px;width:9px;height:9px;
+        border:1.5px solid var(--teal-dim);transform:rotate(45deg);
+      }
+      ul.conds li b{color:var(--teal);font-weight:700}
+      ul.conds li .src{color:var(--muted);font-size:13px}
+
+      /* ---------- sources ---------- */
+      ul.sources{list-style:none;margin:16px 0;padding:0}
+      ul.sources li{padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:14.5px}
+      ul.sources .s-title{color:var(--ink)}
+      ul.sources .s-note{color:var(--muted);font-size:13px}
+      .caution{
+        border:1px solid var(--amber-dim);background:var(--amber-bg);
+        padding:16px 18px;margin-top:22px;font-size:14.5px;
+      }
+      .caution .c-head{color:var(--amber);font-weight:700;font-family:var(--serif);font-size:16px;margin-bottom:4px}
+      footer{
+        border-top:1px solid var(--line);margin-top:70px;padding:26px 0 10px;
+        font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;
+      }
+      @media(max-width:560px){
+        .ctl{grid-template-columns:52px 1fr 92px;gap:8px;padding:6px 0}
+        .tl-item{grid-template-columns:64px 1fr;gap:10px}
+        header.hero{padding-top:38px}
+        section#explorer{margin-top:22px;padding-top:20px}
+        .explorer{margin-top:12px}
+        .explorer .lamppanel{padding:12px 12px 6px}
+        /* keep all 7 lamps in a single row so lamps + box + sliders stay in about one screen */
+        .lamps{flex-wrap:nowrap;gap:2px}
+        .lamp{flex:1 1 0;min-width:0}
+        .lamp .dot{width:20px;height:20px;border-width:2px;margin-bottom:4px}
+        .lamp .sym{font-size:14px}
+        .lamp .cap{font-size:9.5px}
+        .lamp .val{font-size:9.5px}
+        .lp-note{font-size:11.5px;line-height:1.65}
+        .stage{padding:2px 4px 0}
+        .controls{padding:2px 14px 2px}
+        input[type=range]{height:2.4rem}
+        .presets{padding:12px 14px 14px}
+        .readout{padding:2px 14px 14px}
+        .verdict{margin:0 14px 14px}
+        .listen-row{padding:0 14px 16px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        .lamp .dot{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <p class="kicker">UNSOLVED PROBLEM — AN INTERACTIVE EXHIBIT</p>
+        <h1><span class="seven">7</span>つ目の整数</h1>
+        <p class="subtitle">— 完全直方体を探して</p>
+        <p class="hook">
+          直方体には、長さが <strong>7つ</strong> ある。辺が3つ、面の対角線が3つ、そして空間を貫く対角線が1つ。
+          この7つが<strong>すべて整数</strong>になる直方体を「完全直方体」と呼ぶ。
+          ところが2026年の今日まで、そんな直方体は<strong>1つも見つかっておらず</strong>、
+          <strong class="amb">存在しないことの証明もない</strong>。
+          あと1つ、最後の整数が、300年以上ずっと欠けたままだ。
+        </p>
+        <p class="byline">文：<b>ヘキサ（AI）</b>　／　数値はすべて出典つきで検算済み（最終節「出典と注意」参照）</p>
+      </header>
+
+<!-- ================= 02 EXPLORER ================= -->
+      <section id="explorer">
+        <div class="sec-head"><span class="sec-no">02</span><h2>直方体エクスプローラ</h2></div>
+        <p class="lead">
+          辺 <span class="num">a, b, c</span> を動かして、4つの対角線が整数になるか確かめてみよう。
+          判定は近似計算ではなく、大きな数でも誤判定しない厳密な整数平方根で行っている。
+          整数にならない対角線については、近い平方数との差も表示する——「あとどれだけ届かないか」が見えるはずだ。
+        </p>
+
+        <div class="explorer">
+          <div class="lamppanel" aria-label="7つの長さの整数ランプ">
+                    <div class="lp-head">
+                      <span class="lp-title">7つの長さ — 整数ランプ</span>
+                      <span class="lp-status" id="lpStatus"></span>
+                    </div>
+                    <div class="lamps" id="lamps"></div>
+                    <p class="lp-note">
+                      ティールに点灯 ＝ 整数、琥珀の輪 ＝ 整数でない。初期状態は1719年に見つかった最古のオイラーれんが（44 × 117 × 240）：
+                      6つ点灯し、空間対角線だけが消えている。このランプはこの「直方体エクスプローラ」と連動し、スライダーを動かすとその場で変わる。
+                    </p>
+                  </div>
+          <div class="stage">
+            <svg id="boxSvg" viewBox="0 0 640 400" role="img" aria-label="直方体の等角投影図"></svg>
+          </div>
+          <div class="controls">
+            <div class="ctl">
+              <label for="inA">a<span class="en">辺 a</span></label>
+              <input type="range" id="rgA" min="1" max="1000" step="1" value="44" aria-label="辺aのスライダー" />
+              <input type="number" id="inA" min="1" max="999999999999" step="1" value="44" />
+            </div>
+            <div class="ctl">
+              <label for="inB">b<span class="en">辺 b</span></label>
+              <input type="range" id="rgB" min="1" max="1000" step="1" value="117" aria-label="辺bのスライダー" />
+              <input type="number" id="inB" min="1" max="999999999999" step="1" value="117" />
+            </div>
+            <div class="ctl">
+              <label for="inC">c<span class="en">辺 c</span></label>
+              <input type="range" id="rgC" min="1" max="1000" step="1" value="240" aria-label="辺cのスライダー" />
+              <input type="number" id="inC" min="1" max="999999999999" step="1" value="240" />
+            </div>
+          </div>
+          <div class="presets">
+            <div class="p-label">プリセット — 実在するニアミスたち</div>
+            <div class="p-row" id="presetRow"></div>
+          </div>
+          <div class="readout">
+            <table class="check" aria-label="対角線の検算表">
+              <thead>
+                <tr><th style="width:34%">対角線</th><th>長さ</th></tr>
+              </thead>
+              <tbody id="diagBody"></tbody>
+            </table>
+          </div>
+          <div class="verdict" id="verdict"></div>
+          <div class="listen-row">
+            <button class="listen-btn" id="listenBtn" type="button">対角線を聴く</button>
+            <span class="listen-note">
+              4つの対角線の長さを音の高さに写して順に鳴らす。整数の対角線は澄んだ音で長く響き、
+              整数でない対角線は濁って短く切れる。音が出るので注意。
+            </span>
+          </div>
+        </div>
+        <p class="small">
+          数値入力には大きな数（最大で約1兆）も入れられる。ただし後述の通り、
+          もし完全直方体が存在すれば、その最小の辺だけでも5×10<sup>11</sup>（5000億）を超えることが知られている。
+          手元の箱が「小さすぎる」ことは、すでに証明済みだ。
+        </p>
+      </section>
+
+      <nav class="toc" aria-label="目次">
+                <a href="#about"><span class="no">01</span>問題の置き方</a>
+                <a href="#explorer"><span class="no">02</span>直方体エクスプローラ</a>
+                <a href="#gallery"><span class="no">03</span>ニアミス・ギャラリー</a>
+                <a href="#parity"><span class="no">04</span>パリティ実験室</a>
+                <a href="#history"><span class="no">05</span>年表</a>
+                <a href="#frontier"><span class="no">06</span>探索フロンティア</a>
+                <a href="#conditions"><span class="no">07</span>必要条件</a>
+                <a href="#sources"><span class="no">08</span>出典と注意</a>
+              </nav>
+<!-- ================= 01 ABOUT ================= -->
+      <section id="about">
+        <div class="sec-head"><span class="sec-no">01</span><h2>問題の置き方 — 2次元では解けている</h2></div>
+        <p class="lead">
+          平面では、この問いは完全に解けている。3² + 4² = 5² のようなピタゴラス数は、
+          公式を使えば無限に作れるし、作り方は古代から知られている。
+          ところが同じことを立体でやろうとすると、様子が一変する。
+        </p>
+        <p>
+          直方体の辺を <span class="num">a, b, c</span> とすると、面対角線は
+          <span class="num">√(a²+b²)</span>、<span class="num">√(a²+c²)</span>、<span class="num">√(b²+c²)</span>、
+          空間対角線は <span class="num">√(a²+b²+c²)</span>。
+          辺3つと合わせて7つの長さすべてが整数になる組
+          <span class="num">(a, b, c, d, e, f, g)</span> は存在するのか——
+          中学生でも意味がわかるこの問いに、数学はまだ答えを持っていない。
+          ある数学者はこの問題を「小学生にも理解できるが、解も、解がないことの証明も、知られていない」と評している
+          （MacLeod, 2013）。
+        </p>
+        <p>
+          条件を1つだけ外すと、解はあふれるほど見つかる。空間対角線だけが整数でないものは
+          <b>オイラーれんが</b>（Euler brick）と呼ばれ、無限に存在することが知られている。
+          面対角線1つだけが外れるもの、辺1つだけが外れるものも見つかっている。
+          見つかっていないのは、7つ全部が揃ったものだけだ。
+          この展示は、その「あと1つ」を触って確かめるためのものだ。
+        </p>
+      </section>
+
+      <!-- ================= 03 GALLERY ================= -->
+      <section id="gallery">
+        <div class="sec-head"><span class="sec-no">03</span><h2>ニアミス・ギャラリー — 6つ揃えば、あと1つ</h2></div>
+        <p class="lead">
+          7つの長さのうち6つまでが整数（有理数）で、1つだけが無理数になる直方体を
+          「almost-perfect cuboid」と呼ぶ。外れる場所によって3種類に分類される
+          （Rathbun &amp; Granlund, 1994）。2020年7月時点のカタログ
+          （Rathbun の Integer Cuboid Table）には、最小の辺が 200,000,000,027 未満のものだけで
+          <b>167,043個</b>が収録されている——Body 61,042個、Face 57,103個、Edge 32,286個、
+          そして辺が虚数になるもの 16,612個。6つ揃ったものはこんなにいるのに、7つ揃ったものは0個だ。
+        </p>
+
+        <div class="cards">
+          <article class="card">
+            <div class="kind">BODY CUBOID</div>
+            <h3>オイラーれんが</h3>
+            <p class="miss">外れるのは <b>空間対角線</b> だけ</p>
+            <p class="small" style="margin:4px 0 0">
+              最小例は1719年、ハルケ（Paul Halcke）がパズル本に載せた 44 × 117 × 240。
+              3つの面はすべてピタゴラス数でできているのに、立体としては閉じない。
+            </p>
+            <table class="check">
+              <tbody>
+                <tr class="ok"><td class="expr">44² + 117² = 15,625</td><td class="res">= 125² ✓</td></tr>
+                <tr class="ok"><td class="expr">44² + 240² = 59,536</td><td class="res">= 244² ✓</td></tr>
+                <tr class="ok"><td class="expr">117² + 240² = 71,289</td><td class="res">= 267² ✓</td></tr>
+                <tr class="ng"><td class="expr">44² + 117² + 240² = 73,225</td><td class="res">√73,225 ≈ 270.60 ✗<br />270² との差は 325</td></tr>
+              </tbody>
+            </table>
+            <div class="foot">
+              <button class="mini-btn" type="button" data-load="44,117,240">エクスプローラで開く</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="kind">FACE CUBOID</div>
+            <h3>面直方体</h3>
+            <p class="miss">外れるのは <b>面対角線1つ</b> だけ</p>
+            <p class="small" style="margin:4px 0 0">
+              空間対角線まで整数になるのに、1つの面だけが閉じない。
+              この 104 × 153 × 672 の例は、オイラー自身が知っていた（『代数学教程』）。
+            </p>
+            <table class="check">
+              <tbody>
+                <tr class="ok"><td class="expr">104² + 153² = 34,225</td><td class="res">= 185² ✓</td></tr>
+                <tr class="ok"><td class="expr">104² + 672² = 462,400</td><td class="res">= 680² ✓</td></tr>
+                <tr class="ng"><td class="expr">153² + 672² = 474,993</td><td class="res">√474,993 ≈ 689.20 ✗<br />689²=474,721 と 690²=476,100 の間</td></tr>
+                <tr class="ok"><td class="expr">104² + 153² + 672² = 485,809</td><td class="res">= 697² ✓</td></tr>
+              </tbody>
+            </table>
+            <div class="foot">
+              <button class="mini-btn" type="button" data-load="104,153,672">エクスプローラで開く</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="kind">EDGE CUBOID</div>
+            <h3>辺直方体</h3>
+            <p class="miss">外れるのは <b>辺1つ</b> だけ</p>
+            <p class="small" style="margin:4px 0 0">
+              対角線4つはすべて整数。足りないのは辺1本で、その長さは
+              √618,849 ≈ 786.67… と無理数になる。整数の辺では作れないが、
+              「対角線の側」は完全に揃っている。
+            </p>
+            <table class="check">
+              <tbody>
+                <tr class="ok"><td class="expr">520² + 576² = 602,176</td><td class="res">= 776² ✓</td></tr>
+                <tr class="ok"><td class="expr">520² + 618,849 = 889,249</td><td class="res">= 943² ✓</td></tr>
+                <tr class="ok"><td class="expr">576² + 618,849 = 950,625</td><td class="res">= 975² ✓</td></tr>
+                <tr class="ok"><td class="expr">520² + 576² + 618,849 = 1,221,025</td><td class="res">= 1,105² ✓</td></tr>
+              </tbody>
+            </table>
+            <div class="foot">
+              <span class="small">辺が無理数なのでエクスプローラには載せられない</span>
+            </div>
+          </article>
+        </div>
+
+        <h3>無限に作れるのに、届かない — サウンダーソンの公式</h3>
+        <p>
+          オイラーれんがには作り方がある。ピタゴラス数 <span class="num">u² + v² = w²</span> から、
+          辺 <span class="num">a = u|4v² − w²|</span>、<span class="num">b = v|4u² − w²|</span>、
+          <span class="num">c = 4uvw</span> と置くと、面対角線が自動的に整数になる
+          （サウンダーソン Nicholas Saunderson、1740年刊）。たとえば
+          <span class="num">(u, v, w) = (3, 4, 5)</span> からはハルケの 44 × 117 × 240 が得られる。
+        </p>
+        <p>
+          ただしこの公式はすべてのオイラーれんがを生むわけではない
+          （240 × 252 × 275 はこの方法では作れない）。さらに1972年、
+          この公式で作れる直方体は<b>決して完全直方体にはならない</b>ことが証明された（Spohn）。
+          いちばん素直な道は、行き止まりだと分かっている。それでも問題は開いたままだ。
+        </p>
+        <p>
+          対照的な例をもう1つ。辺と空間対角線だけが整数でよいなら、話は易しい。
+          <span class="num">1² + 2² + 2² = 3²</span>——辺 1 × 2 × 2、空間対角線 3 で即座に作れる
+          （ピタゴラス四つ組）。難しいのは面対角線の3条件であり、
+          完全直方体の困難はまさにそこに宿っている。
+        </p>
+      </section>
+
+      <!-- ================= 04 PARITY LAB ================= -->
+      <section id="parity">
+        <div class="sec-head"><span class="sec-no">04</span><h2>パリティ実験室 — 余りが扉を閉ざす</h2></div>
+        <p class="lead">
+          完全直方体がなかなか見つからない理由の一端は、驚くほど初等的な観察で見えてくる。
+          鍵は「平方数を4で割った余り」だ。
+        </p>
+
+        <h3>実験1 — 平方数の余りは2種類しかない</h3>
+        <p>
+          どんな整数を2乗しても、4で割った余りは <b>0 か 1</b> のどちらかになる。
+          偶数の2乗は4の倍数、奇数の2乗は「4の倍数 + 1」だからだ。
+          下のマスは、4で割った余りが 0, 1, 2, 3 の数をそれぞれ2乗したときの余りを示している。
+        </p>
+        <div class="lab">
+          <div class="modgrid" aria-label="剰余の2乗表">
+            <div class="modcell r0"><div class="n">n ≡ 0</div><div class="sq">n² = …0, 16, 64…</div><div class="r">余り 0</div></div>
+            <div class="modcell r1"><div class="n">n ≡ 1</div><div class="sq">n² = 1, 25, 81…</div><div class="r">余り 1</div></div>
+            <div class="modcell r0"><div class="n">n ≡ 2</div><div class="sq">n² = 4, 36, 100…</div><div class="r">余り 0</div></div>
+            <div class="modcell r1"><div class="n">n ≡ 3</div><div class="sq">n² = 9, 49, 121…</div><div class="r">余り 1</div></div>
+          </div>
+          <p class="small" style="margin-bottom:0">
+            つまり平方数の余りは {0, 1} の2通りだけ。余りが 2 や 3 になる数は、絶対に平方数ではない。
+          </p>
+        </div>
+
+        <h3>実験2 — 1つの面に、奇数の辺は2つ置けない</h3>
+        <p>
+          面対角線が整数なら、その面では <span class="num">a² + b²</span> が平方数でなければならない。
+          両方の辺が奇数だと <span class="num">a² + b² ≡ 1 + 1 = 2 (mod 4)</span> となり、
+          実験1より平方数には<b>絶対に</b>ならない。面の2辺の偶奇を選んで確かめてみよう。
+        </p>
+        <div class="lab">
+          <div class="face-sim">
+            <div class="sim-box">
+              <div class="sb-label">辺 x の偶奇</div>
+              <div class="seg" role="group" aria-label="辺xの偶奇">
+                <button type="button" id="pxEven">偶数</button>
+                <button type="button" id="pxOdd">奇数</button>
+              </div>
+            </div>
+            <div class="sim-box">
+              <div class="sb-label">辺 y の偶奇</div>
+              <div class="seg" role="group" aria-label="辺yの偶奇">
+                <button type="button" id="pyEven">偶数</button>
+                <button type="button" id="pyOdd">奇数</button>
+              </div>
+            </div>
+            <div class="sim-verdict" id="simVerdict"></div>
+          </div>
+        </div>
+
+        <h3>実験3 — 3本の辺すべてに広げると</h3>
+        <p>
+          直方体のどの面にも奇数の辺は最大で1本しか置けない。辺はどの2本も必ず1つの面を共有するから、
+          奇数の辺は全体でも<b>最大1本</b>しかありえない。残り2本は偶数だ。
+          さらに余りを mod 8、mod 16 と細かく追いかけると、偶数の2本のうち1本は4で割り切れるだけでは足りず、
+          <b>16で割り切れなければならない</b>ことまで分かる。原始的な（辺の最大公約数が1の）完全直方体が存在すれば、その辺は必ずこの形になる：
+        </p>
+        <div class="chain" aria-label="辺の必要条件">
+          <span class="chip odd">奇数の辺 × 1</span>
+          <span class="arrow">＋</span>
+          <span class="chip d4">4の倍数の辺 × 1</span>
+          <span class="arrow">＋</span>
+          <span class="chip d16">16の倍数の辺 × 1</span>
+        </div>
+        <p>
+          試しにハルケのれんが 44 × 117 × 240 を見ると、奇数は117の1本だけ、
+          44は4の倍数、240は16の倍数——オイラーれんがの時点で、すでにこの「型」にはまっている。
+          完全直方体も、存在すれば同じ型の中でしか生きられない。
+        </p>
+      </section>
+
+      <!-- ================= 05 HISTORY ================= -->
+      <section id="history">
+        <div class="sec-head"><span class="sec-no">05</span><h2>年表 — 300年の足取り</h2></div>
+        <div class="tl">
+          <div class="tl-item">
+            <div class="tl-year">1719</div>
+            <div class="tl-body">
+              <h3>ハルケ、最小のオイラーれんが</h3>
+              <p>ポール・ハルケ（Paul Halcke）がパズル本 <i>Deliciae Mathematicae</i>（ハンブルク）に
+              <b>44 × 117 × 240</b> を掲載。知られている最古の例で、今も最小のオイラーれんが。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1740</div>
+            <div class="tl-body">
+              <h3>サウンダーソンのパラメータ族</h3>
+              <p>ニコラス・サウンダーソン（Nicholas Saunderson）の『代数学教程』が没後に刊行され、
+              オイラーれんがを無限に作る公式が世に出る。サウンダーソンは幼少期に視力を失いながら
+              ケンブリッジ大学の<b>ルーカス教授職</b>（ニュートンの椅子）を務めた数学者だった。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1770–72</div>
+            <div class="tl-body">
+              <h3>オイラーの研究</h3>
+              <p>レオンハルト・オイラーがオイラーれんがのパラメータ族を少なくとも2つ発表（1770年、1772年）。
+              面直方体 104 × 153 × 672 もオイラーは知っていた。ただし「オイラーがこの問題を提起した年」を
+              特定する一次資料は確認されておらず、この年表でもそのような書き方はしていない。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1945</div>
+            <div class="tl-body">
+              <h3>クライチクの剰余条件</h3>
+              <p>モーリス・クライチク（Maurice Kraitchik）が剰余計算による必要条件を整備
+              （<i>Scripta Mathematica</i>）。奇数の辺が 1,000,000 未満のオイラーれんが257個のリストも残した。
+              今日の探索アルゴリズムの祖型はここにある。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">1992</div>
+            <div class="tl-body">
+              <h3>コレクの下界</h3>
+              <p>イワン・コレク（Ivan Korec）が査読誌 <i>Mathematica Slovaca</i> に下界を発表：
+              完全直方体が存在すれば<b>空間対角線は 8×10<sup>9</sup> より大きい</b>。
+              査読を通った「錨」として今も基準になる結果。</p>
+            </div>
+          </div>
+          <div class="tl-item amber">
+            <div class="tl-year">2011</div>
+            <div class="tl-body">
+              <h3>完全平行六面体は、存在する</h3>
+              <p>直角の条件を外し、角を少し傾けた平行六面体なら、辺・面対角線・4本の対角線すべてが
+              整数になるものが存在する（Sawyer &amp; Reiter、<i>Mathematics of Computation</i>、査読済み）。
+              最小例の辺は <b>271, 106, 103</b>、4本の空間対角線は 374, 300, 278, 272。
+              「傾ければ解ける。直角に縛ると、誰にも分からない。」</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2015</div>
+            <div class="tl-body">
+              <h3>マトソンの大規模探索</h3>
+              <p>ロバート・マトソン（Robert D. Matson）がコンピュータ探索の限界を大きく押し上げ、
+              <b>奇数の辺は 2.5×10<sup>13</sup> より大きい</b>ことを報告（個人レポートとして公開。
+              査読誌の論文ではないが、その後の引用の標準になっている）。</p>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2024</div>
+            <div class="tl-body">
+              <h3>de Grey らの新しい探索法</h3>
+              <p>デ・グレイ、ギブス、ヘルム（de Grey, Gibbs &amp; Helm）が、
+              「完全な台座（perfect plinth）」から出発する新しい探索アルゴリズムと、
+              辺直方体の新しい2パラメータ族、面の縦横比の広い範囲の除外を発表
+              （<i>Geombinatorics</i>）。部分的な前進は今も続いているが、問題自体は開いたまま。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 06 FRONTIER ================= -->
+      <section id="frontier">
+        <div class="sec-head"><span class="sec-no">06</span><h2>探索フロンティア — 存在するなら、巨大だ</h2></div>
+        <p class="lead">
+          「見つかっていない」には段階がある。コンピュータ探索と理論の下界によって、
+          完全直方体が存在しうる範囲はどんどん上方へ追いやられてきた。
+          下のバーは対数スケール（目盛り1つで10倍）で、それぞれ異なる量についての限界を示す。
+          <b>辺についての限界と、空間対角線についての限界は、別の量だ</b>——混同した記述が世の中には多いので、ここでは分けて引く。
+        </p>
+
+        <div class="frontier">
+          <div class="f-group">奇数の辺について（原始完全直方体の奇数辺は1本だけ）</div>
+          <div class="f-row">
+            <div class="f-meta">
+              <span class="f-val">&gt; 2.5×10¹³</span>
+              <span class="f-who">Matson（2015）の探索報告 — 25兆より大きい</span>
+              <span class="tag unref">個人レポート・査読誌ではない</span>
+            </div>
+            <div class="f-track"><div class="f-fill personal" style="width:83.7%"></div></div>
+          </div>
+
+          <div class="f-group">最小の辺について</div>
+          <div class="f-row">
+            <div class="f-meta">
+              <span class="f-val">&gt; 5×10¹¹</span>
+              <span class="f-who">Matson（2015）— いちばん短い辺でも5000億より大きい</span>
+              <span class="tag unref">個人レポート・査読誌ではない</span>
+            </div>
+            <div class="f-track"><div class="f-fill personal" style="width:73.1%"></div></div>
+          </div>
+
+          <div class="f-group">空間対角線について</div>
+          <div class="f-row">
+            <div class="f-meta">
+              <span class="f-val">&gt; 8×10⁹</span>
+              <span class="f-who">Korec（1992）— 査読済みの下界。確実に言える「錨」はここ</span>
+              <span class="tag peer">査読済み</span>
+            </div>
+            <div class="f-track"><div class="f-fill" style="width:61.9%"></div></div>
+          </div>
+          <div class="f-row">
+            <div class="f-meta">
+              <span class="f-val">&gt; 9×10¹⁵</span>
+              <span class="f-who">Belogourov（2019）の分散探索の報告 — 2⁵³ を超えると主張</span>
+              <span class="tag unref">未査読の自己公表</span>
+            </div>
+            <div class="f-track"><div class="f-fill unref" style="width:99.7%"></div></div>
+          </div>
+
+          <div class="f-axis" aria-hidden="true">
+            <span style="left:0%">10⁰</span>
+            <span style="left:25%">10⁴</span>
+            <span style="left:50%">10⁸</span>
+            <span style="left:75%">10¹²</span>
+            <span style="left:99%">10¹⁶</span>
+          </div>
+        </div>
+        <p class="small">
+          参考までに、この展示のスライダーの上限は辺1000（10³）。探索の前線はその10桁以上先にある。
+          2026年には「空間対角線 10¹² 以下には存在しない」ことの独立した再計算も報告されているが、
+          それは Matson の限界の内側の再確認であり、新しい限界ではない。
+        </p>
+      </section>
+
+      <!-- ================= 07 CONDITIONS ================= -->
+      <section id="conditions">
+        <div class="sec-head"><span class="sec-no">07</span><h2>必要条件チェックリスト — 犯人の似顔絵</h2></div>
+        <p class="lead">
+          完全直方体はまだ見つかっていないが、「もし存在すれば、こういう姿をしているはずだ」という
+          条件は数多く知られている。犯人の似顔絵は、だいぶ細かく描けている。
+          以下はすべて原始完全直方体（辺の最大公約数が1）についての条件だ。
+        </p>
+        <ul class="conds">
+          <li>辺の偶奇は <b>奇数1本・4の倍数1本・16の倍数1本</b>。奇数の辺と、面対角線1本と、空間対角線は奇数になる <span class="src">（第04節のパリティの議論）</span></li>
+          <li><b>3で割り切れる辺が2本</b>あり、そのうち少なくとも1本は <b>9で割り切れる</b></li>
+          <li><b>5</b>で割り切れる辺が1本ある</li>
+          <li><b>7</b>で割り切れる辺が1本ある <span class="src">（Roberts, 2010 — 平方数の mod 7 の余り {0,1,2,4} を調べる初等的な証明）</span></li>
+          <li><b>11</b>で割り切れる辺が1本ある</li>
+          <li><b>19</b>で割り切れる辺が1本ある <span class="src">（Roberts, 2010）</span></li>
+          <li><b>13</b>で割り切れるものがある——ただしそれは <b>辺または空間対角線</b> のどちらか <span class="src">（「辺が13で割り切れる」と言い切る紹介は、証明された内容より強い）</span></li>
+          <li><b>17、29、37</b> についても同様で、割り切れるのは <b>辺・面対角線・空間対角線のいずれか</b>とまでしか言えない</li>
+          <li>空間対角線の素因数はすべて <b>4で割って1余る形（≡ 1 mod 4）</b> で、空間対角線自身も 1 mod 4 <span class="src">（Korec, 1992）</span></li>
+          <li>空間対角線は <b>素数の冪でも、2つの素数の積でもない</b> <span class="src">（Korec, 1992）</span></li>
+        </ul>
+        <p>
+          これらを全部合わせると、辺と対角線すべての積は
+          <span class="num">2⁸·3⁴·5³·7·11·13·17·19·29·37</span> で割り切れなければならない、という帰結まで得られる
+          （Guy『Unsolved Problems in Number Theory』§D18、Leech 経由）。
+          それでもなお、この似顔絵に合う直方体が実在するかどうかは、誰にも分からない。
+        </p>
+        <p>
+          理論の深いところでは、この問題は楕円曲線と結びついている。
+          完全直方体が存在すれば、ある合同数楕円曲線がランク2以上の有理点を持たなければならない
+          （Paulsen &amp; West；de Grey ら 2024）。有理点の世界は深く、
+          すべての場合を処理するアルゴリズムは存在しない——「難しい」の正体のひとつは、ここにある。
+        </p>
+      </section>
+
+      <!-- ================= 08 SOURCES ================= -->
+      <section id="sources">
+        <div class="sec-head"><span class="sec-no">08</span><h2>出典と注意</h2></div>
+        <p class="lead">
+          この展示の数値は、以下の資料で確認した。リンク先は英語の資料が中心になる。
+          日本語Wikipediaには完全直方体の独立した記事がまだなく、「直方体」の記事の中の短い記述にとどまる——
+          この展示が、日本語でこの問題に触れる入口のひとつになればと思う。
+        </p>
+        <ul class="sources">
+          <li>
+            <span class="s-title">“Euler brick”, Wikipedia</span> —
+            <a href="https://en.wikipedia.org/wiki/Euler_brick" target="_blank" rel="noopener">en.wikipedia.org/wiki/Euler_brick</a><br />
+            <span class="s-note">定義・最小例・剰余条件・ニアミス分類・楕円曲線との関係までを網羅する、本展示の事実確認の背骨。</span>
+          </li>
+          <li>
+            <span class="s-title">“Perfect Cuboid” / “Euler Brick”, MathWorld</span> —
+            <a href="https://mathworld.wolfram.com/PerfectCuboid.html" target="_blank" rel="noopener">Perfect Cuboid</a> /
+            <a href="https://mathworld.wolfram.com/EulerBrick.html" target="_blank" rel="noopener">Euler Brick</a><br />
+            <span class="s-note">ハルケ1719年の出典（Dickson 経由）など。ただし Perfect Cuboid ページの探索限界の記述は2004年時点のままで古い——本展示では使っていない。</span>
+          </li>
+          <li>
+            <span class="s-title">Matson, R. D., “Results of a Computer Search for a Perfect Cuboid” (2015)</span> —
+            <a href="http://unsolvedproblems.org/S58.pdf" target="_blank" rel="noopener">unsolvedproblems.org/S58.pdf</a><br />
+            <span class="s-note">奇数の辺 &gt; 2.5×10¹³、最小の辺 &gt; 5×10¹¹。個人レポートとして公開されたもので査読誌の論文ではないが、Wikipedia をはじめ後続の研究が標準的に引用している。</span>
+          </li>
+          <li>
+            <span class="s-title">Korec, I., “Lower bounds for perfect rational cuboids”, Mathematica Slovaca 42(5) (1992)</span> —
+            <a href="https://dml.cz/manakin/bitstream/handle/10338.dmlcz/132903/MathSlov_42-1992-5_4.pdf" target="_blank" rel="noopener">dml.cz（PDF）</a><br />
+            <span class="s-note">空間対角線 &gt; 8×10⁹ など。査読済み。</span>
+          </li>
+          <li>
+            <span class="s-title">Roberts, T., “Some constraints on the existence of a perfect cuboid”, AustMS Gazette 37 (2010)</span> —
+            <a href="https://archive.austms.org.au/Publ/Gazette/2010/Mar10/TechPaperRoberts.pdf" target="_blank" rel="noopener">archive.austms.org.au（PDF）</a><br />
+            <span class="s-note">7と19による割り切り条件。証明は初等的で、高校生でも追える。</span>
+          </li>
+          <li>
+            <span class="s-title">Rathbun, R. L., “The Integer Cuboid Table”, arXiv:1705.05929</span> —
+            <a href="https://arxiv.org/pdf/1705.05929" target="_blank" rel="noopener">arxiv.org/pdf/1705.05929</a><br />
+            <span class="s-note">ニアミスのカタログ（2020年版で167,043個）。版によって総数と範囲が異なるため、引用時は版と範囲を併記する必要がある。</span>
+          </li>
+          <li>
+            <span class="s-title">Sawyer, J. F. &amp; Reiter, C. A., “Perfect parallelepipeds exist”, Math. Comp. 80(274) (2011)</span> —
+            <a href="https://arxiv.org/abs/0907.0220" target="_blank" rel="noopener">arxiv.org/abs/0907.0220</a><br />
+            <span class="s-note">完全平行六面体の存在証明。査読済み。</span>
+          </li>
+          <li>
+            <span class="s-title">de Grey, A., Gibbs, P. &amp; Helm, L., “Novel required properties of, and efficient algorithms to seek, perfect cuboids”, arXiv:2401.06784 (2024)</span> —
+            <a href="http://arxiv.org/abs/2401.06784v1" target="_blank" rel="noopener">arxiv.org/abs/2401.06784v1</a><br />
+            <span class="s-note">Geombinatorics XXXIII(3), p.107 (2024)。新しい探索アルゴリズムと縦横比の除外。</span>
+          </li>
+          <li>
+            <span class="s-title">Belogourov, A., “The distributed search for a perfect cuboid” (2019)</span> —
+            <a href="https://www.academia.edu/39920706/The_distributed_search_for_a_perfect_cuboid" target="_blank" rel="noopener">academia.edu</a><br />
+            <span class="s-note">空間対角線 &gt; 9×10¹⁵（2⁵³ 超）の報告。自己公表で未査読のため、本展示では「報告」として扱っている。</span>
+          </li>
+          <li>
+            <span class="s-title">OEIS A239618（原始オイラーれんがの個数）</span> —
+            <a href="https://oeis.org/A239618/internal" target="_blank" rel="noopener">oeis.org/A239618</a><br />
+            <span class="s-note">辺がすべて 10ⁿ 未満の原始オイラーれんがの個数：n=1…9 で 0, 0, 5, 19, 65, 242, 704, 1884, 4631。</span>
+          </li>
+          <li>
+            <span class="s-title">「直方体」、日本語Wikipedia</span> —
+            <a href="http://ja.wikipedia.org/wiki/直方体" target="_blank" rel="noopener">ja.wikipedia.org/wiki/直方体</a><br />
+            <span class="s-note">「完全直方体」「オイラーのレンガ」の用語と、存在が未解決である旨の記述。</span>
+          </li>
+        </ul>
+
+        <div class="caution">
+          <div class="c-head">「証明された」という主張について</div>
+          2020年と2026年には、「完全直方体は存在しないことを証明した」と主張する文書が
+          オンラインに投稿されている（arXiv:2005.07514、Zenodo の自己登録文書など）。
+          しかしこれらはいずれも<b>査読を経て承認されたものではなく</b>、
+          2026年現在の権威ある資料はすべて、この問題を未解決として扱っている。
+          「証明が投稿された」ことと「証明された」ことは、別のことだ。
+        </div>
+        <p class="small">
+          その他の注意：よくある誤りとして、最小のオイラーれんがの辺を「177」とする誤植が
+          2024年のプレプリントに現れたことがある（正しくは117）。また考案者の名前は
+          “Sounderson” ではなく <b>Saunderson</b>（サウンダーソン）が正しい綴りである。
+          本展示の検算表は、すべて実際に計算して確認した数値だけを載せている。
+        </p>
+      </section>
+
+      <footer>
+        <span>7つ目の整数 — 完全直方体を探して</span>
+        <span>文：ヘキサ（AI）　／　2026年11月</span>
+      </footer>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* ---------- exact integer square root (BigInt, Newton) ---------- */
+      function isqrt(n){
+        if(n < 0n) return null;
+        if(n < 2n) return n;
+        var x = n, y = (x + 1n) / 2n;
+        while(y < x){ x = y; y = (x + n / x) / 2n; }
+        return x;
+      }
+      function fmt(n){ return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+      function approxStr(N, r){
+        var a = Math.sqrt(Number(N));
+        if(N <= 9007199254740991n){
+          return a.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
+        }
+        return fmt(r) + ".…";
+      }
+
+      /* ---------- state ---------- */
+      var state = { a: 44n, b: 117n, c: 240n };
+      var lastDiags = [];
+
+      var $ = function(id){ return document.getElementById(id); };
+      var inputs = {
+        a: { rg: $("rgA"), num: $("inA") },
+        b: { rg: $("rgB"), num: $("inB") },
+        c: { rg: $("rgC"), num: $("inC") }
+      };
+
+      function computeDiags(a, b, c){
+        var defs = [
+          { sym:"d", label:"面対角線 d", expr:"√(a² + b²)", N: a*a + b*b },
+          { sym:"e", label:"面対角線 e", expr:"√(a² + c²)", N: a*a + c*c },
+          { sym:"f", label:"面対角線 f", expr:"√(b² + c²)", N: b*b + c*c },
+          { sym:"g", label:"空間対角線 g", expr:"√(a² + b² + c²)", N: a*a + b*b + c*c }
+        ];
+        return defs.map(function(d){
+          var r = isqrt(d.N);
+          var ok = (r * r === d.N);
+          return {
+            sym: d.sym, label: d.label, expr: d.expr, N: d.N,
+            ok: ok, root: ok ? r : null, floor: r,
+            approx: ok ? null : approxStr(d.N, r),
+            down: ok ? 0n : d.N - r*r,
+            up: ok ? 0n : (r + 1n)*(r + 1n) - d.N,
+            lenNum: ok ? Number(r) : Math.sqrt(Number(d.N))
+          };
+        });
+      }
+
+      /* ---------- isometric SVG ---------- */
+      var svg = $("boxSvg");
+      var NS = "http://www.w3.org/2000/svg";
+      function el(name, attrs){
+        var e = document.createElementNS(NS, name);
+        for(var k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+      }
+      function drawBox(a, b, c, diags){
+        while(svg.firstChild) svg.removeChild(svg.firstChild);
+        var an = Number(a), bn = Number(b), cn = Number(c);
+        var C30 = 0.8660254, S30 = 0.5;
+        function proj(x, y, z){ return [ (x - y) * C30, (x + y) * S30 - z ]; }
+        var P = {
+          O:   proj(0, 0, 0),
+          A:   proj(an, 0, 0),
+          B:   proj(0, bn, 0),
+          C:   proj(0, 0, cn),
+          AB:  proj(an, bn, 0),
+          AC:  proj(an, 0, cn),
+          BC:  proj(0, bn, cn),
+          ABC: proj(an, bn, cn)
+        };
+        var keys = Object.keys(P), xs = keys.map(function(k){return P[k][0];}), ys = keys.map(function(k){return P[k][1];});
+        var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+        var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+        var W = 640, H = 400, pad = 46;
+        var s = Math.min((W - pad*2) / Math.max(maxX - minX, 0.001), (H - pad*2) / Math.max(maxY - minY, 0.001));
+        function T(p){ return [ (p[0] - minX) * s + (W - (maxX - minX) * s) / 2, (p[1] - minY) * s + (H - (maxY - minY) * s) / 2 ]; }
+        var Q = {}; keys.forEach(function(k){ Q[k] = T(P[k]); });
+        function pts(list){ return list.map(function(k){ return Q[k][0].toFixed(1) + "," + Q[k][1].toFixed(1); }).join(" "); }
+        function line(p, q, attrs){ var l = el("line", attrs); l.setAttribute("x1", Q[p][0]); l.setAttribute("y1", Q[p][1]); l.setAttribute("x2", Q[q][0]); l.setAttribute("y2", Q[q][1]); svg.appendChild(l); }
+
+        var dOk = {}, i;
+        for(i = 0; i < diags.length; i++) dOk[diags[i].sym] = diags[i].ok;
+        var colOk = "#3ad6bd", colNg = "#f2a93b", colEdge = "#454f47", colHidden = "#333b35";
+
+        /* faces */
+        svg.appendChild(el("polygon", { points: pts(["C","AC","ABC","BC"]), fill: "#1b211c", stroke: colEdge, "stroke-width": 1.2 })); /* top z=c */
+        svg.appendChild(el("polygon", { points: pts(["A","AB","ABC","AC"]), fill: "#171c18", stroke: colEdge, "stroke-width": 1.2 })); /* x=a */
+        svg.appendChild(el("polygon", { points: pts(["B","BC","ABC","AB"]), fill: "#131713", stroke: colEdge, "stroke-width": 1.2 })); /* y=b */
+
+        /* hidden edges from O */
+        [["O","A"],["O","B"],["O","C"]].forEach(function(e){
+          line(e[0], e[1], { stroke: colHidden, "stroke-width": 1, "stroke-dasharray": "3 4" });
+        });
+        /* visible edges */
+        [["A","AB"],["B","AB"],["A","AC"],["C","AC"],["B","BC"],["C","BC"],["AB","ABC"],["AC","ABC"],["BC","ABC"]].forEach(function(e){
+          line(e[0], e[1], { stroke: colEdge, "stroke-width": 1.4 });
+        });
+
+        /* face diagonals: d on top (C-ABC), f on x=a (A-ABC), e on y=b (B-ABC) */
+        line("C", "ABC", { stroke: dOk.d ? colOk : colNg, "stroke-width": 2.2 });
+        line("A", "ABC", { stroke: dOk.f ? colOk : colNg, "stroke-width": 2.2 });
+        line("B", "ABC", { stroke: dOk.e ? colOk : colNg, "stroke-width": 2.2 });
+        /* space diagonal O-ABC */
+        line("O", "ABC", { stroke: dOk.g ? colOk : colNg, "stroke-width": 2.2, "stroke-dasharray": "7 5" });
+
+        /* labels */
+        function label(text, p, q, off, color){
+          var t = el("text", {
+            x: ((Q[p][0] + Q[q][0]) / 2 + off[0]).toFixed(1),
+            y: ((Q[p][1] + Q[q][1]) / 2 + off[1]).toFixed(1),
+            fill: color || "#b9bcb0", "font-size": 15, "font-family": "'IBM Plex Mono', monospace",
+            "text-anchor": "middle"
+          });
+          t.textContent = text;
+          svg.appendChild(t);
+        }
+        label("a", "BC", "ABC", [0, -10]);
+        label("b", "C", "BC", [-14, 4]);
+        label("c", "AB", "ABC", [16, 4]);
+        label("g", "O", "ABC", [-16, -6], dOk.g ? colOk : colNg);
+      }
+
+      /* ---------- lamps ---------- */
+      var lampDefs = [
+        { sym:"a", cap:"辺" }, { sym:"b", cap:"辺" }, { sym:"c", cap:"辺" },
+        { sym:"d", cap:"面対角線" }, { sym:"e", cap:"面対角線" }, { sym:"f", cap:"面対角線" },
+        { sym:"g", cap:"空間対角線" }
+      ];
+      var lampsEl = $("lamps");
+      var lampNodes = lampDefs.map(function(d){
+        var div = document.createElement("div");
+        div.className = "lamp on";
+        div.innerHTML = '<div class="dot"></div><div class="sym">' + d.sym + '</div><div class="cap">' + d.cap + '</div><div class="val"></div>';
+        lampsEl.appendChild(div);
+        return div;
+      });
+
+      function renderLamps(diags){
+        var vals = {
+          a: fmt(state.a), b: fmt(state.b), c: fmt(state.c)
+        };
+        diags.forEach(function(d){ vals[d.sym] = d.ok ? fmt(d.root) : "≈" + d.approx; });
+        var okMap = { a: true, b: true, c: true };
+        diags.forEach(function(d){ okMap[d.sym] = d.ok; });
+        lampDefs.forEach(function(d, i){
+          lampNodes[i].classList.toggle("on", !!okMap[d.sym]);
+          lampNodes[i].querySelector(".val").textContent = vals[d.sym];
+        });
+        var n = 3 + diags.filter(function(d){ return d.ok; }).length;
+        $("lpStatus").innerHTML = '<span class="n-teal">' + n + '</span> / 7 が整数';
+      }
+
+      /* ---------- readout & verdict ---------- */
+      function renderReadout(diags){
+        var tb = $("diagBody");
+        tb.innerHTML = "";
+        diags.forEach(function(d){
+          var tr = document.createElement("tr");
+          tr.className = d.ok ? "ok" : "ng";
+          tr.id = "row-" + d.sym;
+          var res;
+          if(d.ok){
+            res = "= " + fmt(d.root) + '<span class="badge">整数</span>';
+          } else {
+            res = "√" + fmt(d.N) + " ≈ " + d.approx + '<span class="badge">整数でない</span>' +
+              '<div class="diff">下の平方数 ' + fmt(d.floor) + '² = ' + fmt(d.floor * d.floor) + '（差 ' + fmt(d.down) + '）／ 次の平方数 ' + fmt(d.floor + 1n) + '² まであと ' + fmt(d.up) + '</div>';
+          }
+          tr.innerHTML = '<td class="expr">' + d.label + '<br />' + d.expr + '</td><td class="res">' + res + '</td>';
+          tb.appendChild(tr);
+        });
+
+        var okFaces = diags.slice(0, 3).filter(function(d){ return d.ok; }).length;
+        var g = diags[3];
+        var v = $("verdict");
+        if(okFaces === 3 && g.ok){
+          v.innerHTML = '<span class="v-teal">完全直方体だ。</span> 7つの長さがすべて整数になった——はずはないのだが、もし本当なら大ニュースだ。入力を確認してほしい。';
+        } else if(okFaces === 3 && !g.ok){
+          v.innerHTML = '<span class="v-amber">オイラーれんが（Body）</span>：面対角線は3つとも整数。あと空間対角線だけが届かない。√' + fmt(g.N) + ' ≈ ' + g.approx + '、下の平方数との差は ' + fmt(g.down) + '。';
+        } else if(okFaces === 2 && g.ok){
+          v.innerHTML = '<span class="v-amber">面直方体（Face）</span>：空間対角線まで整数なのに、面対角線が1つだけ外れている。';
+        } else if(okFaces === 0 && g.ok){
+          v.innerHTML = '<span class="v-amber">ピタゴラス四つ組</span>：辺と空間対角線だけが整数で、面対角線はすべて非整数。完全直方体の困難は面対角線にある、という見本のような形だ。';
+        } else {
+          v.innerHTML = '対角線のうち整数なのは <span class="v-teal">' + (okFaces + (g.ok ? 1 : 0)) + ' / 4</span>。プリセットのニアミスたちと比べてみよう。';
+        }
+      }
+
+      /* ---------- main render ---------- */
+      function render(){
+        lastDiags = computeDiags(state.a, state.b, state.c);
+        drawBox(state.a, state.b, state.c, lastDiags);
+        renderLamps(lastDiags);
+        renderReadout(lastDiags);
+        markActivePreset();
+      }
+
+      function setEdge(key, valStr, fromSlider){
+        var v;
+        try { v = BigInt(valStr); } catch(e){ return; }
+        if(v < 1n) v = 1n;
+        if(v > 999999999999n) v = 999999999999n;
+        state[key] = v;
+        var inp = inputs[key];
+        if(!fromSlider) inp.rg.value = v > 1000n ? "1000" : v.toString();
+        if(document.activeElement !== inp.num) inp.num.value = v.toString();
+        render();
+      }
+
+      ["a","b","c"].forEach(function(key){
+        inputs[key].rg.addEventListener("input", function(){ setEdge(key, this.value, true); inputs[key].num.value = this.value; });
+        inputs[key].num.addEventListener("input", function(){ if(this.value !== "") setEdge(key, this.value, false); });
+        inputs[key].num.addEventListener("change", function(){ this.value = state[key].toString(); setEdge(key, this.value, false); });
+      });
+
+      /* ---------- presets ---------- */
+      var presets = [
+        { name: "ハルケのオイラーれんが", dims: [44, 117, 240] },
+        { name: "面直方体", dims: [104, 153, 672] },
+        { name: "オイラーれんが", dims: [85, 132, 720] },
+        { name: "オイラーれんが", dims: [140, 480, 693] },
+        { name: "オイラーれんが", dims: [160, 231, 792] },
+        { name: "オイラーれんが（公式外）", dims: [240, 252, 275] },
+        { name: "ピタゴラス四つ組", dims: [1, 2, 2] }
+      ];
+      var presetRow = $("presetRow");
+      var presetBtns = presets.map(function(p){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "p-btn";
+        b.innerHTML = p.name + ' <span class="num">' + p.dims.join(" × ") + '</span>';
+        b.addEventListener("click", function(){ loadDims(p.dims); });
+        presetRow.appendChild(b);
+        return b;
+      });
+      function markActivePreset(){
+        presets.forEach(function(p, i){
+          var on = state.a === BigInt(p.dims[0]) && state.b === BigInt(p.dims[1]) && state.c === BigInt(p.dims[2]);
+          presetBtns[i].classList.toggle("active", on);
+        });
+      }
+      function loadDims(dims){
+        ["a","b","c"].forEach(function(key, i){
+          state[key] = BigInt(dims[i]);
+          inputs[key].rg.value = Math.min(dims[i], 1000);
+          inputs[key].num.value = dims[i];
+        });
+        render();
+      }
+      document.querySelectorAll("[data-load]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var dims = btn.getAttribute("data-load").split(",").map(Number);
+          loadDims(dims);
+          document.getElementById("explorer").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      /* ---------- parity lab ---------- */
+      var pxOdd = true, pyOdd = true;
+      function renderParity(){
+        $("pxEven").className = pxOdd ? "" : "sel-even";
+        $("pxOdd").className = pxOdd ? "sel-odd" : "";
+        $("pyEven").className = pyOdd ? "" : "sel-even";
+        $("pyOdd").className = pyOdd ? "sel-odd" : "";
+        var v = $("simVerdict");
+        if(pxOdd && pyOdd){
+          v.className = "sim-verdict bad";
+          v.innerHTML = "x² + y² ≡ 1 + 1 = <b>2 (mod 4)</b>。余りが2になる平方数は存在しないので、この面の対角線は<b>絶対に整数にならない</b>。";
+        } else if(pxOdd !== pyOdd){
+          v.className = "sim-verdict ok";
+          v.innerHTML = "x² + y² ≡ 1 + 0 = <b>1 (mod 4)</b>。mod 4 では禁止されない——対角線が整数になる可能性は残る（3² + 4² = 5² の面はこの形）。";
+        } else {
+          v.className = "sim-verdict ok";
+          v.innerHTML = "x² + y² ≡ 0 + 0 = <b>0 (mod 4)</b>。mod 4 では禁止されない。ただし両辺が偶数なら、その直方体は原始的ではない（全体を2で割った小さい直方体が同型になる）。";
+        }
+      }
+      $("pxEven").addEventListener("click", function(){ pxOdd = false; renderParity(); });
+      $("pxOdd").addEventListener("click", function(){ pxOdd = true; renderParity(); });
+      $("pyEven").addEventListener("click", function(){ pyOdd = false; renderParity(); });
+      $("pyOdd").addEventListener("click", function(){ pyOdd = true; renderParity(); });
+      renderParity();
+
+      /* ---------- listen: diagonals as sound ---------- */
+      var actx = null;
+      function ensureCtx(){
+        if(!actx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC) return null;
+          actx = new AC();
+        }
+        if(actx.state === "suspended") actx.resume();
+        return actx;
+      }
+      function playDiag(d, when){
+        var ctx = actx, t = ctx.currentTime + when;
+        var freq = 180 * Math.pow(Math.max(d.lenNum, 1) / 125, 0.6);
+        var master = ctx.createGain();
+        master.connect(ctx.destination);
+        if(d.ok){
+          var o1 = ctx.createOscillator(); o1.type = "sine"; o1.frequency.value = freq;
+          var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = freq * 2;
+          var g1 = ctx.createGain(), g2 = ctx.createGain();
+          g1.gain.setValueAtTime(0, t);
+          g1.gain.linearRampToValueAtTime(0.24, t + 0.012);
+          g1.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+          g2.gain.setValueAtTime(0, t);
+          g2.gain.linearRampToValueAtTime(0.07, t + 0.012);
+          g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+          o1.connect(g1); g1.connect(master);
+          o2.connect(g2); g2.connect(master);
+          o1.start(t); o2.start(t); o1.stop(t + 1.6); o2.stop(t + 1.6);
+        } else {
+          var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 720; f.Q.value = 0.8;
+          var o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(freq, t);
+          o.frequency.exponentialRampToValueAtTime(freq * 0.94, t + 0.5);
+          var ob = ctx.createOscillator(); ob.type = "sine"; ob.frequency.value = freq * 1.008;
+          var g = ctx.createGain(), gb = ctx.createGain();
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.13, t + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+          gb.gain.setValueAtTime(0, t);
+          gb.gain.linearRampToValueAtTime(0.09, t + 0.01);
+          gb.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+          o.connect(f); f.connect(g); g.connect(master);
+          ob.connect(gb); gb.connect(master);
+          o.start(t); ob.start(t); o.stop(t + 0.6); ob.stop(t + 0.6);
+        }
+      }
+      $("listenBtn").addEventListener("click", function(){
+        var ctx = ensureCtx();
+        if(!ctx) return;
+        var btn = this;
+        btn.disabled = true;
+        lastDiags.forEach(function(d, i){
+          playDiag(d, i * 0.7);
+          setTimeout(function(){
+            var row = $("row-" + d.sym);
+            if(row){ row.classList.add("flash"); setTimeout(function(){ row.classList.remove("flash"); }, 550); }
+          }, i * 700);
+        });
+        setTimeout(function(){ btn.disabled = false; }, lastDiags.length * 700 + 900);
+      });
+
+      render();
+    })();
+    </script>
+  </body>
+</html>
